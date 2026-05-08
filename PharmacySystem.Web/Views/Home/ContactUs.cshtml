@@ -1,0 +1,186 @@
+@model PharmacySystem.Domain.Entities.SystemSettings
+@{
+    ViewData["Title"] = "اتصل بنا";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-primary mb-3">تواصل معنا</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 600px;">
+            نحن هنا لمساعدتكم! إذا كان لديكم أي استفسار أو اقتراح، لا تترددوا في الاتصال بنا عبر الوسائل التالية.
+        </p>
+    </div>
+
+    <div class="row g-4 @(isRTL ? "flex-row-reverse" : "")">
+        <!-- Contact Form Column -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <!-- Tab Navigation -->
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <ul class="nav nav-tabs border-0" id="contactTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-bold" id="send-tab" data-bs-toggle="tab" data-bs-target="#send" type="button" role="tab">
+                                <i class="bi bi-send me-2"></i>أرسل لنا رسالة
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Tab Content -->
+                <div class="card-body p-4">
+                    <div class="tab-content" id="contactTabsContent">
+                        <!-- Send Message Tab -->
+                        <div class="tab-pane fade show active" id="send" role="tabpanel">
+                            @if (TempData["Success"] != null)
+                            {
+                                <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4">
+                                    <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+                                </div>
+                            }
+                            @if (TempData["Error"] != null)
+                            {
+                                <div class="alert alert-danger border-0 shadow-sm rounded-4 mb-4">
+                                    <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+                                </div>
+                            }
+
+                            <form asp-action="ContactUs" method="post">
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label"><i class="bi bi-person me-2"></i>الاسم الكامل</label>
+                                        <input type="text" name="FullNameAr" class="form-control bg-light border-0 py-2" placeholder="أدخل اسمك هنا" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label"><i class="bi bi-envelope me-2"></i>البريد الإلكتروني</label>
+                                        <input type="email" name="email" class="form-control bg-light border-0 py-2" placeholder="NameAr@example.com" required />
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label"><i class="bi bi-tag me-2"></i>الموضوع</label>
+                                    <input type="text" name="subject" class="form-control bg-light border-0 py-2" placeholder="عنوان الرسالة" />
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label"><i class="bi bi-chat-text me-2"></i>الرسالة</label>
+                                    <textarea name="message" class="form-control bg-light border-0" rows="5" placeholder="اكتب رسالتك هنا..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 shadow-sm">
+                                    إرسال الرسالة الآن <i class="bi bi-send-fill ms-2"></i>
+                                </button>
+                            </form>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       <!-- Contact Info Column -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100 p-4 bg-primary text-white">
+                <h4 class="fw-bold mb-4 text-center">بيانات التواصل المباشر</h4>
+                
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 @(isRTL ? "ms-3" : "me-3")">
+                        <i class="bi bi-geo-alt fs-4 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="small opacity-75"><i class="bi bi-pin-map"></i> العنوان</div>
+                        <div class="fw-bold">@(Model.AddressAr ?? "الجمهورية اليمنية، صنعاء")</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 @(isRTL ? "ms-3" : "me-3")">
+                        <i class="bi bi-envelope fs-4 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="small opacity-75"><i class="bi bi-envelope-paper"></i> البريد الإلكتروني</div>
+                        <div class="fw-bold">@(Model.ContactEmail ?? "support@pharmasynod.com")</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mb-5">
+                    <div class="bg-white bg-opacity-20 rounded-circle p-2 @(isRTL ? "ms-3" : "me-3")">
+                        <i class="bi bi-telephone fs-4 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="small opacity-75"><i class="bi bi-phone"></i> رقم الهاتف الشامل</div>
+                        <div class="fw-bold" dir="ltr">@(Model.ContactPhone ?? "+967...")</div>
+                    </div>
+                </div>
+
+                
+                <h5 class="fw-bold mb-3 border-top border-white border-opacity-25 pt-4">تابعنا على الشبكات الاجتماعية</h5>
+                <div class="d-flex gap-3">
+                    @if (!string.IsNullOrEmpty(Model.FacebookUrl))
+                    {
+                        <a href="@Model.FacebookUrl" class="btn btn-light rounded-circle shadow-sm p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                            <i class="bi bi-facebook text-primary fs-4"></i>
+                        </a>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.TwitterUrl))
+                    {
+                        <a href="@Model.TwitterUrl" class="btn btn-light rounded-circle shadow-sm p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                            <i class="bi bi-twitter-x text-dark fs-4"></i>
+                        </a>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.InstagramUrl))
+                    {
+                        <a href="@Model.InstagramUrl" class="btn btn-light rounded-circle shadow-sm p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                            <i class="bi bi-instagram text-danger fs-4"></i>
+                        </a>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.WhatsAppNumber))
+                    {
+                        <a href="https://wa.me/@Model.WhatsAppNumber.Replace("+", "").Replace(" ", "")" class="btn btn-light rounded-circle shadow-sm p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                            <i class="bi bi-whatsapp text-success fs-4"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Details Modal -->
+<div class="modal fade" id="messageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold">تفاصيل الرسالة</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="messageContent">
+                    <!-- Message content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">إغلاق</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function viewMessage(messageId) {
+            // For now, show a placeholder. In a real implementation, you'd fetch the message details via AJAX
+            const modal = new bootstrap.Modal(document.getElementById('messageModal'));
+            document.getElementById('messageContent').innerHTML = `
+                <div class="text-center">
+                    <i class="bi bi-envelope-open text-primary" style="font-size: 3rem;"></i>
+                    <h6 class="mt-3">عرض تفاصيل الرسالة</h6>
+                    <p class="text-muted">سيتم تطوير هذه الميزة قريباً لعرض تفاصيل الرسالة الكاملة.</p>
+                </div>
+            `;
+            modal.show();
+        }
+    </script>
+}
+
+
+
+
+

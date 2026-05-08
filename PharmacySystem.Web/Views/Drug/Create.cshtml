@@ -1,0 +1,284 @@
+@model PharmacySystem.Domain.Entities.Drug
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    ViewData["Title"] = "إضافة دواء جديد";
+}
+
+<div class="container py-5" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="fw-bold mb-1 text-dark">إضافة دواء جديد</h1>
+            <p class="text-muted mb-0">قم بإدخال بيانات المستحضر الدوائي الجديد ليتم إدراجه في النظام.</p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="bi bi-arrow-right me-2"></i> العودة للقائمة
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 mb-4 shadow-sm border-0" role="alert">
+            <i class="bi bi-check-circle-fill me-2 fs-5 align-middle"></i> 
+            <span class="align-middle">@TempData["SuccessMessage"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data" id="drugForm" class="needs-validation" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 shadow-sm border-0" role="alert"></div>
+
+        <input type="hidden" name="PharmacyId" value="@ViewBag.PharmacyId" />
+        <input type="hidden" name="CompanyId" value="@ViewBag.CompanyId" />
+
+        <div class="row g-4">
+            <!-- عمود البيانات الرئيسية (اليمين في RTL) -->
+            <div class="col-lg-8">
+                
+                <!-- Basic Information Card -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                        <h5 class="fw-bold text-primary"><i class="bi bi-journal-text me-2"></i> المعلومات الأساسية</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label asp-for="TradeNameAr" class="form-label fw-bold text-dark">الاسم التجاري (عربي) <span class="text-danger">*</span></label>
+                                <input asp-for="TradeNameAr" class="form-control form-control-lg bg-light border-0" placeholder="أدخل الاسم التجاري" required />
+                                <span asp-validation-for="TradeNameAr" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="ScientificNameAr" class="form-label fw-bold text-dark">الاسم العلمي (عربي) <span class="text-danger">*</span></label>
+                                <input asp-for="ScientificNameAr" class="form-control form-control-lg bg-light border-0" placeholder="أدخل المادة الفعالة" required />
+                                <span asp-validation-for="ScientificNameAr" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="DescriptionAr" class="form-label fw-bold text-dark">وصف الدواء</label>
+                                <textarea asp-for="DescriptionAr" class="form-control bg-light border-0" rows="4" placeholder="اكتب وصفاً تسويقياً أو تعريفياً مختصراً للدواء..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Classification Card -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                        <h5 class="fw-bold text-primary"><i class="bi bi-tags me-2"></i> التصنيف والجرعات</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label asp-for="DrugFormAr" class="form-label fw-bold text-dark">الشكل الصيدلاني</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-capsule"></i></span>
+                                    <input asp-for="DrugFormAr" class="form-control bg-light border-0" placeholder="مثال: أقراص، كبسول، شراب" />
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label asp-for="DosageForm" class="form-label fw-bold text-dark">طريقة الاستخدام</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-person-check"></i></span>
+                                    <input asp-for="DosageForm" class="form-control bg-light border-0" placeholder="مثال: عن طريق الفم، موضعي" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Strength" class="form-label fw-bold text-dark">القوة / التركيز</label>
+                                <div class="input-group">
+                                    <input asp-for="Strength" class="form-control bg-light border-0" placeholder="التركيز (مثال: 500)" />
+                                    <span class="input-group-text bg-light border-0 px-1"></span>
+                                    <input asp-for="StrengthUnit" class="form-control bg-light border-0" placeholder="الوحدة (mg)" style="max-width: 100px;" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="DrugCode" class="form-label fw-bold text-dark">كود الدواء (الباركود)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-upc-scan text-muted"></i></span>
+                                    <input asp-for="DrugCode" class="form-control bg-light border-0" placeholder="مسح الباركود أو الإدخال اليدوي" />
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label asp-for="CategoryId" class="form-label fw-bold text-dark">الفئة العلاجية</label>
+                                <select asp-for="CategoryId" class="form-select bg-light border-0" asp-items="ViewBag.Categories">
+                                    <option value="">-- الجيل أو الفئة --</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label asp-for="ManufacturerId" class="form-label fw-bold text-dark">الشركة المصنعة</label>
+                                <select asp-for="ManufacturerId" class="form-select bg-light border-0" asp-items="ViewBag.Manufacturers">
+                                    <option value="">-- اختر المصنع --</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Data Card -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                        <h5 class="fw-bold text-primary"><i class="bi bi-clipboard2-pulse me-2"></i> النشرات الطبية</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label asp-for="IndicationsAr" class="form-label fw-bold text-dark">دواعي الاستعمال</label>
+                                <textarea asp-for="IndicationsAr" class="form-control bg-light border-0" rows="3" placeholder="متى يستخدم هذا الدواء؟"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="WarningsAr" class="form-label fw-bold text-dark">التحذيرات</label>
+                                <textarea asp-for="WarningsAr" class="form-control bg-light border-0" rows="3" placeholder="احتياطات يجب مراعاتها..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="SideEffectsAr" class="form-label fw-bold text-dark">الأعراض الجانبية</label>
+                                <textarea asp-for="SideEffectsAr" class="form-control bg-light border-0" rows="3" placeholder="الأعراض الشائعة..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ContraindicationsAr" class="form-label fw-bold text-dark">موانع الاستعمال</label>
+                                <textarea asp-for="ContraindicationsAr" class="form-control bg-light border-0" rows="3" placeholder="حالات يمنع فيها الاستخدام..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- عمود الخصائص والتسعير (اليسار في RTL) -->
+            <div class="col-lg-4">
+                
+                <!-- Image Card -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4 text-center">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold text-dark mb-3 text-start">صورة المنتج الدوائي</h6>
+                        <div class="position-relative mx-auto mb-3" style="width: 200px; height: 200px;">
+                            <img src="https://ui-avatars.com/api/?name=Drug&background=f8f9fa&color=adb5bd&size=200" 
+                                 id="imagePreview" alt="Drug Preview" 
+                                 class="rounded-4 object-fit-cover w-100 h-100 border bg-light shadow-sm" />
+                            <label for="mainImage" class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow cursor-pointer upload-btn" style="width: 45px; height: 45px; transform: translate(25%, 25%);">
+                                <i class="bi bi-camera-fill fs-5"></i>
+                            </label>
+                            <input type="file" name="mainImage" id="mainImage" class="d-none" accept="image/*" onchange="previewDrugImage(this)" />
+                        </div>
+                        <p class="text-muted small">يُفضل رفع صورة ذات خلفية بيضاء لعلبة الدواء لضمان وضوحها للمستخدمين.</p>
+                    </div>
+                </div>
+
+                <!-- Pricing Card -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold text-dark mb-4 text-start">التسعير</h6>
+                        <div class="mb-3">
+                            <label asp-for="Price" class="form-label fw-bold text-muted small">السعر <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-lg">
+                                <input asp-for="Price" type="number" step="0.01" class="form-control bg-light border-0 text-primary fw-bold" placeholder="0.00" required />
+                                <span asp-validation-for="Price" class="text-danger small w-100 mt-1"></span>
+                            </div>
+                        </div>
+                        <div class="mb-0">
+                            <label asp-for="Currency" class="form-label fw-bold text-muted small">العملة</label>
+                            <select asp-for="Currency" class="form-select bg-light border-0" asp-items="ViewBag.Currencies">
+                                <option value="SAR">ريال سعودي (SAR)</option>
+                                <option value="YER">ريال يمني (YER)</option>
+                                <option value="USD">دولار أمريكي (USD)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security & Policy Card -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold text-dark mb-4 text-start">الرقابة والسياسات</h6>
+                        
+                        <div class="bg-light p-3 rounded-4 mb-3 d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="mb-1 fw-bold text-dark">وصفة طبية إجبارية</h6>
+                                <span class="text-muted small d-block" style="line-height:1.2;">هل يمنع صرفه بدون روشتة؟</span>
+                            </div>
+                            <div class="form-check form-switch fs-4 mb-0">
+                                <input class="form-check-input" type="checkbox" asp-for="RequiresPrescription">
+                            </div>
+                        </div>
+
+                        <div class="bg-light p-3 rounded-4 mb-3 d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="mb-1 fw-bold text-danger">مادة خاضعة للرقابة</h6>
+                                <span class="text-muted small d-block" style="line-height:1.2;">هل يعتبر مادة مخدرة؟</span>
+                            </div>
+                            <div class="form-check form-switch fs-4 mb-0">
+                                <input class="form-check-input border-danger" type="checkbox" asp-for="IsControlledSubstance">
+                            </div>
+                        </div>
+
+                        <div class="mb-0 mt-3">
+                            <label asp-for="ControlledSubstanceSchedule" class="form-label fw-bold text-muted small">جدول الرقابة (إن وجد)</label>
+                            <select asp-for="ControlledSubstanceSchedule" class="form-select bg-light border-0">
+                                <option value="">غير مدرج بجدول</option>
+                                <option value="1">الجدول الأول (I)</option>
+                                <option value="2">الجدول الثاني (II)</option>
+                                <option value="3">الجدول الثالث (III)</option>
+                                <option value="4">الجدول الرابع (IV)</option>
+                                <option value="5">الجدول الخامس (V)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button Sticky -->
+                <div class="card border-0 shadow-lg rounded-4 bg-primary text-white sticky-top" style="top: 20px; z-index: 10;">
+                    <div class="card-body p-4 text-center">
+                        <p class="small mb-3 opacity-75">سيتم إضافة الدواء وربطه فوراً بمخزون الصيدلية الخاص بك.</p>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="action" value="saveandexit" class="btn btn-light btn-lg fw-bold rounded-pill text-primary d-flex align-items-center justify-content-center hover-lift">
+                                <i class="bi bi-save-fill me-2 ms-0 fs-5"></i> حفظ الإضافة والخروج
+                            </button>
+                            <button type="submit" name="action" value="saveandstay" class="btn btn-outline-light rounded-pill hover-lift mt-2">
+                                <i class="bi bi-plus-lg me-1"></i> حفظ وإضافة دواء آخر
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    .cursor-pointer { cursor: pointer; }
+    .upload-btn { transition: transform 0.2s, box-shadow 0.2s; }
+    .upload-btn:hover { transform: translate(25%, 25%) scale(1.1) !important; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.2) !important; }
+    .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .hover-lift:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+    .form-control:focus, .form-select:focus { box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15); border-color: #86b7fe !important; background-color: #fff !important; }
+    .sticky-top { top: 90px !important; }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function previewDrugImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var img = document.getElementById('imagePreview');
+                    img.src = e.target.result;
+                    img.classList.remove('bg-light');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
+
+
+

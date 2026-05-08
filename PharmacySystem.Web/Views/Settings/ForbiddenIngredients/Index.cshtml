@@ -1,0 +1,107 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.ForbiddenIngredient>
+@{
+    ViewData["Title"] = "إدارة المكونات الممنوعة";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">المكونات الممنوعة</h1>
+            <p class="text-muted small mb-0">إدارة المكونات الممنوعة في الأدوية</p>
+        </div>
+        <a asp-action="CreateForbiddenIngredient" class="btn btn-primary rounded-pill px-4 shadow-sm">
+            <i class="bi bi-plus-lg me-2"></i> إضافة مكون ممنوع
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="card-title fw-bold mb-0">استيراد جماعي (Excel)</h5>
+        </div>
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="text-muted small">يمكنك إضافة مجموعة كبيرة من المكونات الممنوعة دفعة واحدة عبر رفع ملف إكسل.</p>
+                    <a asp-action="DownloadForbiddenIngredientsTemplate" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                        <i class="bi bi-download me-1"></i> تحميل نموذج الإكسل الشارح
+                    </a>
+                </div>
+                <div class="col-md-6 mt-3 mt-md-0">
+                    <form asp-action="ImportForbiddenIngredientsExcel" method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                        <input type="file" name="file" class="form-control rounded-pill" accept=".xlsx" required>
+                        <button type="submit" class="btn btn-dark rounded-pill px-4">رفع ومعالجة</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0 fw-bold py-3 px-4">اسم المكون</th>
+                            <th class="border-0 fw-bold py-3 px-4">الوصف</th>
+                            <th class="border-0 fw-bold py-3 px-4">الحالة</th>
+                            <th class="border-0 fw-bold py-3 px-4">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="py-3 px-4">@item.IngredientName</td>
+                                <td class="py-3 px-4">@item.ReasonAr</td>
+                                <td class="py-3 px-4">
+                                    <span class="badge @(item.IsActive ? "bg-danger" : "bg-secondary") rounded-pill">
+                                        @(item.IsActive ? "ممنوع" : "غير نشط")
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="EditForbiddenIngredient" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="ToggleForbiddenIngredientStatus" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn @(item.IsActive ? "btn-warning" : "btn-danger") btn-sm rounded-pill px-3" title="@(item.IsActive ? "إلغاء الحظر" : "حظر")">
+                                                <i class="bi @(item.IsActive ? "bi-unlock" : "bi-lock")"></i>
+                                            </button>
+                                        </form>
+                                        <form asp-action="DeleteForbiddenIngredient" method="post" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المكون الممنوع؟');">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

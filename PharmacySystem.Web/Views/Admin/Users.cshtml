@@ -1,0 +1,230 @@
+@model List<dynamic>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@inject IHtmlLocalizer<SharedResource> SharedLocalizer
+
+@{
+    ViewData["Title"] = Localizer["UserManagement"];
+    var availableRoles = new[] { "Admin", "Company", "Pharmacy", "PublicUser" };
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<div class="container-fluid py-4">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2 ms-2 text-primary"></i>@Localizer["ManageSystemUsers"]</h5>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success mx-4 mt-3 rounded-3 border-0 shadow-sm small">
+                <i class="bi bi-check-circle-fill me-1 ms-1"></i> @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger mx-4 mt-3 rounded-3 border-0 shadow-sm small">
+                <i class="bi bi-exclamation-triangle-fill me-1 ms-1"></i> @TempData["Error"]
+            </div>
+        }
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">@Localizer["User"]</th>
+                            <th>@Localizer["Status"]</th>
+                            <th>@Localizer["Roles"]</th>
+                            <th class="text-center">@Localizer["Actions"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var isLocked = item.IsLockedOut == true;
+                            var isAdmin = ((IList<string>)item.Roles).Contains("Admin");
+                            <tr class="@(isLocked ? "bg-light opacity-75" : "")">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-primary rounded-circle me-3 ms-3 d-flex align-items-center justify-content-center text-white fw-bold" style="width: 35px; height: 35px;">
+                                            @item.Email.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@item.UserName</div>
+                                            <div class="small text-muted">@item.Email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (isLocked)
+                                    {
+                                        <span class="badge bg-danger rounded-pill px-3 py-1 small">@Localizer["Disabled"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success rounded-pill px-3 py-1 small">@Localizer["Active"]</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach (var role in item.Roles)
+                                        {
+                                            if (role == "Admin")
+                                            {
+                                                <span class="badge bg-dark rounded-pill px-3 py-2 small shadow-sm">
+                                                    <i class="bi bi-shield-lock-fill me-1 ms-1"></i> @role
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <div class="dropdown">
+                                                    <button class="badge bg-soft-primary text-primary border rounded-pill px-3 py-2 small dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
+                                                        @(role == "Admin" ? "مسؤول" : role == "Company" ? "شركة" : role == "Pharmacy" ? "صيدلية" : "مستخدم")
+                                                    </button>
+                                                    <ul class="dropdown-menu shadow border-0 rounded-3 p-2" style="min-width: 150px;">
+                                                        <li class="dropdown-header small text-uppercase">@Localizer["ChangeRole"]</li>
+                                                        @foreach (var availRole in availableRoles.Where(r => r != "Admin"))
+                                                        {
+                                                            if (availRole != role)
+                                                            {
+                                                                var displayRole = availRole == "Company" ? "شركة" : availRole == "Pharmacy" ? "صيدلية" : "مستخدم";
+                                                                <li><a class="dropdown-item rounded-2 py-2 small" href="#" onclick="handleRoleToggle('@item.Id', '@availRole', false)">@displayRole</a></li>
+                                                            }
+                                                        }
+                                                        <li><hr class="dropdown-divider"></li>
+                                                        <li><a class="dropdown-item rounded-2 py-2 small text-danger" href="#" onclick="handleRoleToggle('@item.Id', '@role', true)">@Localizer["RemoveRole"]</a></li>
+                                                    </ul>
+                                                </div>
+                                            }
+                                        }
+                                        @if (!((IList<string>)item.Roles).Any())
+                                        {
+                                            <div class="dropdown">
+                                                <button class="badge bg-light text-muted border border-dashed rounded-pill px-3 py-2 small dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
+                                                    @Localizer["NoRole"]
+                                                </button>
+                                                <ul class="dropdown-menu shadow border-0 rounded-3 p-2" style="min-width: 150px;">
+                                                    @foreach (var availRole in availableRoles.Where(r => r != "Admin"))
+                                                    {
+                                                        var displayRole = availRole == "Company" ? "شركة" : availRole == "Pharmacy" ? "صيدلية" : "مستخدم";
+                                                        <li><a class="dropdown-item rounded-2 py-2 small" href="#" onclick="handleRoleToggle('@item.Id', '@availRole', false)">@displayRole</a></li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        @if (!isAdmin)
+                                        {
+                                            <form asp-action="ToggleUserStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="userId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3 border-0 transition-all hover-shadow" title="@(isLocked ? Localizer["Unlock"] : Localizer["Lock"])">
+                                                    <i class="bi @(isLocked ? "bi-unlock-fill text-success" : "bi-lock-fill text-warning")"></i>
+                                                </button>
+                                            </form>
+
+                                            <form asp-action="DeleteUser" method="post" class="d-inline" onsubmit="return confirm('@Localizer["ConfirmDeleteUser"]');">
+                                                <input type="hidden" name="userId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 border-0 transition-all hover-shadow" title="@Localizer["Delete"]">
+                                                    <i class="bi bi-trash3-fill"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-muted rounded-pill px-3 py-1 border small"><i class="bi bi-shield-fill-check me-1 ms-1"></i> مسؤول النظام</span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Entity Modal -->
+<div class="modal fade" id="assignEntityModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form asp-action="ToggleRole" method="post">
+                <input type="hidden" name="userId" id="modalUserId" />
+                <input type="hidden" name="role" id="modalRole" />
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="modalTitle">@Localizer["AssignEntity"]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <p class="text-muted small mb-3">@Localizer["AssignEntityInfo"]</p>
+                    <label class="form-label fw-bold small">@Localizer["AvailableEntities"]</label>
+                    <select name="entityId" id="entityList" class="form-select rounded-3 border-light-subtle bg-light" required>
+                        <option value="">@Localizer["SelectEntity"]</option>
+                    </select>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light px-4 rounded-pill" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                    <button type="submit" class="btn btn-primary px-4 rounded-pill shadow-sm">@Localizer["Confirm"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function handleRoleToggle(userId, role, isRemoving) {
+            if (isRemoving || (role !== 'Pharmacy' && role !== 'Company')) {
+                // Just toggle if removing or if not a manager role
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("ToggleRole")';
+                
+                const createInput = (NameAr, value) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.NameAr = NameAr;
+                    input.value = value;
+                    return input;
+                };
+
+                form.appendChild(createInput('userId', userId));
+                form.appendChild(createInput('role', role));
+                form.appendChild(createInput('__RequestVerificationToken', $('input[name="__RequestVerificationToken"]').val()));
+                
+                document.body.appendChild(form);
+                form.submit();
+            } else {
+                // Fetch entities and show modal
+                $.get('@Url.Action("GetEntitiesForRole")?role=' + role, function(data) {
+                    $('#modalUserId').val(userId);
+                    $('#modalRole').val(role);
+                    const list = $('#entityList');
+                    list.empty();
+                    list.append('<option value="">@Localizer["SelectEntity"]</option>');
+                    data.forEach(e => {
+                        list.append(`<option value="${e.id}">${e.NameAr}</option>`);
+                    });
+                    
+                    $('#modalTitle').text('@Localizer["AssignTo"] ' + role);
+                    new bootstrap.Modal('#assignEntityModal').show();
+                });
+            }
+        }
+    </script>
+}
+
+<style>
+    .bg-soft-primary { background-color: rgba(13, 110, 253, 0.05); }
+    .table thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 0; }
+    .transition-all { transition: all 0.2s ease; }
+    .hover-shadow:hover { box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; transform: translateY(-1px); }
+</style>
+
+
+
+

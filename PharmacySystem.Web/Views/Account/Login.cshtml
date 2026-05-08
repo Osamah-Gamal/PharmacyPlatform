@@ -1,0 +1,89 @@
+@model PharmacySystem.Web.Models.LoginViewModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@inject IHtmlLocalizer<SharedResource> SharedLocalizer
+@{
+    ViewData["Title"] = "تسجيل الدخول - نظام الصيدلية";
+    Layout = "_Layout";
+}
+
+<div class="auth-container d-flex align-items-center justify-content-center min-vh-100">
+    <div class="auth-card shadow-lg p-5 rounded-4 bg-white" style="max-width: 450px; width: 100%;">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-primary">مرحباً بك مجدداً</h2>
+            <p class="text-muted">سجل الدخول لإدارة نظامك</p>
+        </div>
+
+        <form asp-route-returnurl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="All" class="alert alert-danger mb-3 small" style="@(ViewData.ModelState.IsValid ? "display:none" : "")"></div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Email" class="form-control" placeholder="NameAr@example.com" />
+                <label asp-for="Email">@SharedLocalizer["Email"]</label>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <div class="input-group">
+                    <div class="form-floating flex-grow-1">
+                        <input asp-for="Password" id="login-password" class="form-control rounded-start" placeholder="Password" style="border-radius: 0.375rem 0 0 0.375rem;" />
+                        <label asp-for="Password">@SharedLocalizer["Password"]</label>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary" id="toggle-login-pw" title="@Localizer["ShowHidePassword"]" style="border-radius: 0 0.375rem 0.375rem 0;">
+                        <i class="bi bi-eye-fill" id="toggle-login-icon"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
+                    <input class="form-check-input" asp-for="RememberMe" />
+                    <label class="form-check-label" asp-for="RememberMe">@SharedLocalizer["RememberMe"]</label>
+                </div>
+                <a asp-action="ForgotPassword" class="text-decoration-none small text-primary">نسيت كلمة المرور؟</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-pill transition-scale shadow-sm">
+                @Localizer["Login"]
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <p class="text-muted mb-0">ليس لديك حساب؟ <a asp-action="Register" class="text-primary fw-bold text-decoration-none">سجل الآن</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+    .auth-card {
+        border: none;
+        transition: transform 0.3s ease;
+    }
+    .transition-scale:hover {
+        transform: scale(1.02);
+    }
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+</style>
+
+<script>
+    document.getElementById('toggle-login-pw').addEventListener('click', function () {
+        var input = document.getElementById('login-password');
+        var icon = document.getElementById('toggle-login-icon');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('bi-eye-fill', 'bi-eye-slash-fill');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('bi-eye-slash-fill', 'bi-eye-fill');
+        }
+    });
+</script>
+
+

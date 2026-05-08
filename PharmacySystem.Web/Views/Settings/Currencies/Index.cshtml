@@ -1,0 +1,109 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.Currency>
+@{
+    ViewData["Title"] = "إدارة العملات";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 @(isRTL ? "flex-row-reverse" : "")">
+        <div>
+            <h1 class="fw-bold mb-1">إدارة العملات</h1>
+            <p class="text-muted">إدارة العملات المتاحة في النظام</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="CreateCurrency" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-plus-lg me-2"></i> إضافة عملة جديدة
+            </a>
+            <a asp-action="GlobalSettings" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="bi bi-arrow-right me-2"></i> رجوع للإعدادات
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr class="@(isRTL ? "text-end" : "text-start")">
+                            <th class="px-4 py-3">رمز العملة</th>
+                            <th class="px-4 py-3">اسم العملة</th>
+                            <th class="px-4 py-3">اسم العملة (عربي)</th>
+                            <th class="px-4 py-3">رمز العملة</th>
+                            <th class="px-4 py-3">سعر الصرف</th>
+                            <th class="px-4 py-3">الحالة</th>
+                            <th class="px-4 py-3 text-center">العمليات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var currency in Model)
+                            {
+                                <tr class="align-middle">
+                                    <td class="px-4 py-3 fw-bold">@currency.CurrencyCode</td>
+                                    <td class="px-4 py-3">@currency.CurrencyNameAr</td>
+                                    <td class="px-4 py-3">@currency.CurrencyNameAr</td>
+                                    <td class="px-4 py-3">@currency.Symbol</td>
+                                    <td class="px-4 py-3">@currency.ExchangeRate.ToString("N4")</td>
+                                    <td class="px-4 py-3">
+                                        @if (currency.IsActive)
+                                        {
+                                            <span class="badge bg-success rounded-pill px-3">نشط</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary rounded-pill px-3">غير نشط</span>
+                                        }
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <a asp-action="DetailsCurrency" asp-route-id="@currency.Id" class="btn btn-sm btn-outline-info rounded-pill" title="تفاصيل">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a asp-action="EditCurrency" asp-route-id="@currency.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="تعديل">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form asp-action="ToggleCurrencyStatus" asp-route-id="@currency.Id" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-@(currency.IsActive ? "warning" : "success") rounded-pill" 
+                                                        title="@(currency.IsActive ? "إلغاء التفعيل" : "تفعيل")">
+                                                    <i class="bi bi-@(currency.IsActive ? "pause-circle" : "play-circle")"></i>
+                                                </button>
+                                            </form>
+                                            <form asp-action="GetDeleteCurrency" asp-route-id="@currency.Id" method="get" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="حذف">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    <i class="bi bi-cash-coin fs-1 mb-2 d-block"></i>
+                                    لا توجد عملات مضافة بعد
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+

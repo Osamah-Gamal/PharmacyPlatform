@@ -1,0 +1,279 @@
+@model IEnumerable<PharmacySystem.Application.DTOs.HostingRequestDto>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@inject IHtmlLocalizer<GlobalResource> SharedLocalizer
+
+@{
+    ViewData["Title"] = "طلبات الاستضافة الخاصة بي";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">طلباتي</h2>
+            <p class="text-muted small mb-0">طلبات الاستضافة التي قمت بتقديمها</p>
+        </div>
+        <a asp-action="RequestHosting" class="btn btn-primary rounded-pill px-4 shadow-sm">
+            <i class="bi bi-plus-lg me-1 ms-1"></i> طلب جديد
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 glass-card rounded-5 border-0 shadow-sm bg-white">
+            <i class="bi bi-file-earmark-text display-1 text-muted opacity-25"></i>
+            <p class="lead mt-3 text-muted">لا توجد طلبات حتى الآن</p>
+            <p class="small text-muted mb-4">ابدأ الآن واطلب استضافة منشأتك لتنضم لشبكتنا</p>
+            <a asp-action="RequestHosting" class="btn btn-outline-primary rounded-pill px-4 shadow-sm">ابدأ الآن</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var request in Model)
+            {
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-5 overflow-hidden mb-3">
+                        <div class="card-body p-4 p-lg-5">
+                            <div class="row align-items-center g-4">
+                                <!-- Info Section -->
+                                <div class="col-lg-4 border-end-lg text-center text-lg-start">
+                                    <div class="d-flex align-items-center justify-content-center justify-content-lg-start mb-3">
+                                        <div class="bg-primary text-white rounded-circle p-3 me-3 ms-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                            <i class="bi bi-@(request.RequestType == "Pharmacy" ? "capsule" : "building") fs-3"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="fw-bold mb-0">@(request.RequestType == "Pharmacy" ? request.PharmacyNameAr : request.CompanyNameAr)</h4>
+                                            <span class="text-muted small">رقم الطلب: #REQ-@request.Id.ToString("0000")</span>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-start mb-3">
+                                        <span class="badge @(request.RequestType == "Pharmacy" ? "bg-info-subtle text-info" : "bg-primary-subtle text-primary") rounded-pill px-3">
+                                            @(request.RequestType == "Pharmacy" ? "صيدلية" : "شركة")
+                                        </span>
+                                        <span class="badge bg-light text-dark border rounded-pill px-3">
+                                            باقة @(request.PlanNameAr == "Basic" ? "الأساسية" : "المتقدمة")
+                                        </span>
+                                    </div>
+                                    <p class="text-muted small mb-0"><i class="bi bi-calendar3 me-1 ms-1"></i> تاريخ التقديم: @request.CreatedAt.ToString("yyyy/MM/dd")</p>
+                                </div>
+
+                                <!-- Stepper Section -->
+                                <div class="col-lg-8">
+                                    <div class="stepper-wrapper">
+                                        <!-- Step 1 -->
+                                        <div class="stepper-item completed">
+                                            <div class="step-counter"><i class="bi bi-check-lg"></i></div>
+                                            <div class="step-name">تم الإرسال</div>
+                                            <div class="step-date">@request.CreatedAt.ToString("HH:mm")</div>
+                                        </div>
+                                        
+                                        <!-- Step 2 -->
+                                        @{
+                                            var isProcessing = request.RequestStatus == "Pending";
+                                            var isFinished = request.RequestStatus == "Approved" || request.RequestStatus == "Rejected";
+                                        }
+                                        <div class="stepper-item @(isProcessing ? "active" : isFinished ? "completed" : "")">
+                                            <div class="step-counter">
+                                                @if (isFinished) { <i class="bi bi-check-lg"></i> }
+                                                else if (isProcessing) { <div class="spinner-border spinner-border-sm text-primary" role="status"></div> }
+                                                else { <span>2</span> }
+                                            </div>
+                                            <div class="step-name">قيد المراجعة</div>
+                                            @if (isFinished) { <div class="step-date">@request.ReviewedAt?.ToString("yyyy/MM/dd")</div> }
+                                        </div>
+
+                                        <!-- Step 3 -->
+                                        <div class="stepper-item @(request.RequestStatus == "Approved" ? "completed success" : request.RequestStatus == "Rejected" ? "completed danger" : "")">
+                                            <div class="step-counter">
+                                                @if (request.RequestStatus == "Approved") { <i class="bi bi-shield-check"></i> }
+                                                else if (request.RequestStatus == "Rejected") { <i class="bi bi-x-lg"></i> }
+                                                else { <span>3</span> }
+                                            </div>
+                                            <div class="step-name">
+                                                @if (request.RequestStatus == "Approved") { <span class="text-success fw-bold">تم القبول</span> }
+                                                else if (request.RequestStatus == "Rejected") { <span class="text-danger fw-bold">تم الرفض</span> }
+                                                else { <span>القرار النهائي</span> }
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if (request.RequestStatus == "Rejected" && !string.IsNullOrEmpty(request.RejectionReason))
+                                    {
+                                        <div class="alert alert-danger-subtle border-0 rounded-4 mt-4 p-3 animate__animated animate__fadeIn">
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-exclamation-circle-fill me-2 ms-2 fs-5"></i>
+                                                <div>
+                                                    <strong>سبب الرفض:</strong> @request.RejectionReason
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                    
+                                    @if (request.RequestStatus == "Approved")
+                                    {
+                                        <div class="alert alert-success-subtle border-0 rounded-4 mt-4 p-3 animate__animated animate__fadeIn">
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-check-circle-fill me-2 ms-2 fs-5"></i>
+                                                <div>
+                                                    <strong>مبارك!</strong> تمت الموافقة على طلبك. يمكنك الآن البدء في استخدام لوحة التحكم الخاصة بك.
+                                                    <a href="/Management/SubscriptionDashboard" class="btn btn-sm btn-success rounded-pill ms-2 px-3 fw-bold">انتقل للوحة التحكم</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    @if (request.RequestStatus == "Pending")
+                                    {
+                                        <div class="text-center text-lg-end mt-4">
+                                            <form asp-action="CancelRequest" asp-route-id="@request.Id" method="post" onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الطلب؟');">
+                                                <button type="submit" class="btn btn-link text-danger text-decoration-none small">
+                                                    <i class="bi bi-x-circle me-1 ms-1"></i> إلغاء الطلب
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @{
+        var renewalRequests = ViewBag.RenewalRequests as IEnumerable<PharmacySystem.Domain.Entities.SubscriptionRenewalRequest>;
+    }
+
+    @if (renewalRequests != null && renewalRequests.Any())
+    {
+        <div class="mt-5 pt-4 border-top">
+            <h3 class="fw-bold mb-3"><i class="bi bi-arrow-repeat me-2 ms-2 text-primary"></i> طلبات تجديد الاشتراك</h3>
+            <div class="table-responsive glass-card rounded-5 border-0 shadow-sm bg-white p-4">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>المنشأة</th>
+                            <th>الباقة المطلوبة</th>
+                            <th>التاريخ</th>
+                            <th>الحالة</th>
+                            <th>ملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var renewal in renewalRequests)
+                        {
+                            <tr>
+                                <td class="fw-bold">#REN-@renewal.Id.ToString("0000")</td>
+                                <td>
+                                    @if(renewal.PharmacyId.HasValue) { <span class="badge bg-info-subtle text-info">صيدلية</span> }
+                                    else { <span class="badge bg-primary-subtle text-primary">شركة</span> }
+                                </td>
+                                <td>@renewal.RequestedPeriod</td>
+                                <td class="text-muted small">@renewal.CreatedAt.ToString("yyyy/MM/dd")</td>
+                                <td>
+                                    <span class="badge rounded-pill @(renewal.Status == "Pending" ? "bg-warning text-dark" : renewal.Status == "Approved" ? "bg-success" : "bg-danger") px-3">
+                                        @if(renewal.Status == "Pending") { <span>قيد الانتظار</span> }
+                                        else if(renewal.Status == "Approved") { <span>تم القبول</span> }
+                                        else { <span>مرفوض</span> }
+                                    </span>
+                                </td>
+                                <td class="small">
+                                    @if (!string.IsNullOrEmpty(renewal.RejectionReason))
+                                    {
+                                        <span class="text-danger"><i class="bi bi-x-circle me-1 ms-1"></i> @renewal.RejectionReason</span>
+                                    }
+                                    else if (!string.IsNullOrEmpty(renewal.AdminNotes))
+                                    {
+                                        <span class="text-muted">@renewal.AdminNotes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted opacity-50">لا يوجد</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .glass-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); }
+    @@media (min-width: 992px) {
+        .border-end-lg { border-inline-end: 1px solid rgba(0,0,0,.1); }
+    }
+
+    /* Stepper Styling */
+    .stepper-wrapper {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        position: relative;
+    }
+    .stepper-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        transition: all 0.3s ease;
+    }
+    .stepper-item::before {
+        position: absolute;
+        content: "";
+        border-bottom: 2px solid #ccc;
+        width: 100%;
+        top: 20px;
+        left: -50%;
+        z-index: 0;
+    }
+    .stepper-item:first-child::before { content: none; }
+    
+    .step-counter {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #ccc;
+        margin-bottom: 6px;
+        color: white;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+    .step-name { font-size: 0.85rem; color: #777; font-weight: 500; }
+    .step-date { font-size: 0.7rem; color: #999; }
+
+    .stepper-item.completed .step-counter { background-color: #0d6efd; box-shadow: 0 0 10px rgba(13,110,253,0.3); }
+    .stepper-item.completed::before { border-bottom-color: #0d6efd; }
+    .stepper-item.completed .step-name { color: #0d6efd; }
+    
+    .stepper-item.active .step-counter { 
+        background-color: white; 
+        color: #0d6efd; 
+        border: 2px solid #0d6efd;
+        box-shadow: 0 0 15px rgba(13,110,253,0.2);
+    }
+    .stepper-item.active .step-name { color: #0d6efd; font-weight: bold; }
+
+    .stepper-item.success .step-counter { background-color: #198754; box-shadow: 0 0 10px rgba(25,135,84,0.3); }
+    .stepper-item.danger .step-counter { background-color: #dc3545; box-shadow: 0 0 10px rgba(220,53,69,0.3); }
+    
+    .bg-info-subtle { background-color: rgba(13, 202, 240, 0.1); }
+    .bg-primary-subtle { background-color: rgba(13, 110, 253, 0.1); }
+    .alert-danger-subtle { background-color: #f8d7da; color: #842029; }
+    .alert-success-subtle { background-color: #d1e7dd; color: #0f5132; }
+</style>
+
+
+
+

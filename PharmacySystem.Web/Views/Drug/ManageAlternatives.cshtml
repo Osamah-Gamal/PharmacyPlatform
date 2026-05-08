@@ -1,0 +1,188 @@
+@model PharmacySystem.Domain.Entities.Drug
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    ViewData["Title"] = $"إدارة بدائل - {Model.TradeNameAr}";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">إدارة بدائل الدواء</h1>
+            <p class="text-muted">@Model.TradeNameAr (@Model.ScientificNameAr)</p>
+        </div>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="bi bi-arrow-left me-2"></i> العودة للتفاصيل
+        </a>
+    </div>
+
+    <!-- Add Alternative Form -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">إضافة بديل جديد</h5>
+            <form asp-action="AddAlternative" method="post" class="row g-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="drugId" value="@Model.Id" />
+
+                <div class="col-md-6">
+                    <label class="form-label">الدواء البديل</label>
+                    <select name="alternativeDrugId" class="form-select" required>
+                        <option value="">اختر الدواء البديل</option>
+                        @if (ViewBag.AvailableAlternatives is Microsoft.AspNetCore.Mvc.Rendering.SelectList selectList)
+                        {
+                            foreach (var item in selectList)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">نوع البديل</label>
+                    <select name="alternativeType" class="form-select">
+                        <option value="">عام</option>
+                        <option value="Generic">نفس المادة الفعالة</option>
+                        <option value="Therapeutic">بديل علاجي</option>
+                        <option value="Brand">بديل علامة تجارية</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">الحالة المرضية</label>
+                    <input type="text" name="condition" class="form-control" placeholder="مثل: ارتفاع ضغط الدم" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">درجة الأفضلية</label>
+                    <input type="number" name="priority" class="form-control" min="0" max="10" value="0" />
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">ملاحظات طبية</label>
+                    <textarea name="notes" class="form-control" rows="3" placeholder="أي ملاحظات طبية إضافية"></textarea>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="isChildRestricted" id="isChildRestricted" />
+                        <label class="form-check-label" for="isChildRestricted">
+                            غير مناسب للأطفال
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="isPregnancyRestricted" id="isPregnancyRestricted" />
+                        <label class="form-check-label" for="isPregnancyRestricted">
+                            غير مناسب للحمل
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">تحذيرات الحساسية</label>
+                    <input type="text" name="allergyWarnings" class="form-control" placeholder="مثل: اللاكتوز، البنسلين" />
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="inPharmacyOnly" id="inPharmacyOnly" />
+                        <label class="form-check-label" for="inPharmacyOnly">
+                            متوفر في الصيدليات فقط
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-plus-lg me-2"></i> إضافة البديل
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Current Alternatives -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">البدائل الحالية</h5>
+            @if (Model.Alternatives != null && Model.Alternatives.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var alt in Model.Alternatives.OrderByDescending(a => a.Priority).ThenByDescending(a => a.SimilarityScore ?? 0))
+                    {
+                        <div class="col-md-6">
+                            <div class="card border rounded-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="fw-bold mb-1">@alt.AlternativeDrug?.TradeNameAr</h6>
+                                            <small class="text-muted">@alt.AlternativeDrug?.ScientificNameAr</small>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <span class="badge bg-primary">أفضلية @alt.Priority</span>
+                                            <form asp-action="RemoveAlternative" asp-route-id="@alt.Id" method="post" class="d-inline"
+                                                  onsubmit="return confirm('هل أنت متأكد من إزالة هذا البديل؟')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(alt.AlternativeType))
+                                    {
+                                        <div class="mb-2">
+                                            <span class="badge bg-info">@alt.AlternativeType</span>
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(alt.Condition))
+                                    {
+                                        <div class="mb-2">
+                                            <strong>الحالة:</strong> @alt.Condition
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(alt.Notes))
+                                    {
+                                        <div class="mb-2">
+                                            <strong>ملاحظات:</strong> @alt.Notes
+                                        </div>
+                                    }
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @if (alt.IsChildRestricted)
+                                        {
+                                            <span class="badge bg-warning text-dark">غير مناسب للأطفال</span>
+                                        }
+                                        @if (alt.IsPregnancyRestricted)
+                                        {
+                                            <span class="badge bg-warning text-dark">غير مناسب للحمل</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(alt.AllergyWarnings))
+                                        {
+                                            <span class="badge bg-danger">حساسية: @alt.AllergyWarnings</span>
+                                        }
+                                        @if (alt.InPharmacyOnly)
+                                        {
+                                            <span class="badge bg-success">صيدليات فقط</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-search-heart fs-1 mb-2 d-block"></i>
+                    <p>لا توجد بدائل مرتبطة بهذا الدواء حاليًا.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+

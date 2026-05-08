@@ -1,0 +1,58 @@
+@model PharmacySystem.Domain.Entities.Notification
+@using System.Globalization
+@{
+    var isRTL = CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    var title = isRTL && !string.IsNullOrEmpty(Model.TitleAr) ? Model.TitleAr : Model.Title;
+    var message = isRTL && !string.IsNullOrEmpty(Model.MessageAr) ? Model.MessageAr : Model.Message;
+    var actionText = isRTL && !string.IsNullOrEmpty(Model.ActionTextAr) ? Model.ActionTextAr : (Model.ActionText ?? "عرض");
+}
+
+<a href="@Url.Action("GoToAction", "Notifications", new { id = Model.Id })" class="list-group-item @(Model.IsRead ? "bg-white" : "bg-light border-start border-4 border-primary") p-3 transition-all mb-2 rounded-3 shadow-sm d-block text-decoration-none text-dark" id="notification-@Model.Id">
+    <div class="d-flex justify-content-between align-items-start">
+        <div class="d-flex gap-3">
+            <div class="flex-shrink-0">
+                <div class="rounded-circle @(Model.NotificationType == "ChatMessage" ? "bg-info" : "bg-primary") bg-opacity-10 p-2 text-@(Model.NotificationType == "ChatMessage" ? "info" : "primary") d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                    <i class="bi @(Model.NotificationType == "ChatMessage" ? "bi-chat-dots" : "bi-bell") fs-4"></i>
+                </div>
+            </div>
+            <div>
+                <h6 class="fw-bold mb-1">@title</h6>
+                <p class="text-secondary small mb-2">@message</p>
+                <div class="d-flex gap-3 align-items-center flex-wrap">
+                    <span class="text-muted opacity-75 extremely-small">
+                        <i class="bi bi-clock me-1"></i> @Model.CreatedAt.ToString("g")
+                    </span>
+                    @if (!string.IsNullOrEmpty(Model.ActionUrl))
+                    {
+                        <a asp-action="GoToAction" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-3 fw-bold extremely-small">
+                            @actionText
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-link link-secondary p-0 shadow-none" data-bs-toggle="dropdown">
+                <i class="bi bi-three-dots-vertical fs-5"></i>
+            </button>
+            <ul class="dropdown-menu @(isRTL ? "dropdown-menu-start" : "dropdown-menu-end") shadow border-0 rounded-3 small">
+                @if (!Model.IsRead)
+                {
+                    <li>
+                        <button class="dropdown-item py-2 d-flex align-items-center" onclick="markAsRead(@Model.Id)">
+                            <i class="bi bi-check2-circle @(isRTL ? "ms-2" : "me-2") text-success"></i> تحديد كمقروء
+                        </button>
+                    </li>
+                }
+                <li>
+                    <button class="dropdown-item py-2 d-flex align-items-center text-danger" onclick="deleteNotification(@Model.Id)">
+                        <i class="bi bi-trash @(isRTL ? "ms-2" : "me-2")"></i> حذف التنبيه
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</a>
+
+
+

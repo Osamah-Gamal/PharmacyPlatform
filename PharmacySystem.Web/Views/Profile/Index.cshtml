@@ -1,0 +1,205 @@
+@model ProfileViewModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["Profile"];
+    var isRtl = System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4 h-100">
+                <div class="card-body text-center p-5">
+                    <div class="position-relative d-inline-block mb-4">
+                        <img src="@(string.IsNullOrEmpty(Model.ProfilePicture) ? "/img/default-avatar.png" : Model.ProfilePicture)" 
+                             class="rounded-circle shadow-sm" alt="الصورة الشخصية" id="profileImagePreview" style="width: 150px; height: 150px; object-fit: cover;">
+                        <label for="ProfileImage" class="btn btn-sm btn-primary position-absolute bottom-0 end-0 rounded-circle" style="width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                    </div>
+                    <h3 class="fw-bold mb-1">@Model.FullNameAr</h3>
+                    <p class="text-muted mb-4">@User.Identity?.Name</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <span class="badge bg-soft-primary px-3 py-2 rounded-pill">حساب نشط</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-user-edit me-2 ms-2 text-primary"></i>تعديل بيانات الحساب</h5>
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show mb-0 py-2 px-3" role="alert">
+                            <small>@TempData["SuccessMessage"]</small>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق" style="padding: 0.75rem;"></button>
+                        </div>
+                    }
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Index" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="file" asp-for="ProfileImage" id="ProfileImage" accept="image/*" class="d-none" onchange="previewImage(this)" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-4"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullNameAr" class="form-label small fw-bold text-uppercase text-muted">الاسم الكامل بالعربية</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-user text-muted"></i></span>
+                                    <input asp-for="FullNameAr" class="form-control bg-light border-0" placeholder="أدخل الإسم الكامل بالعربية" />
+                                </div>
+                                <span asp-validation-for="FullNameAr" class="text-danger small"></span>
+                            </div>
+
+                           
+
+                            <div class="col-md-6">
+                                <label asp-for="PhoneNumber" class="form-label small fw-bold text-uppercase text-muted">رقم الجوال</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-phone text-muted"></i></span>
+                                    <input asp-for="PhoneNumber" class="form-control bg-light border-0" placeholder="+966xxxxxxxxx" />
+                                </div>
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="NationalId" class="form-label small fw-bold text-uppercase text-muted">رقم الهوية الوطنية</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-id-card text-muted"></i></span>
+                                    <input asp-for="NationalId" class="form-control bg-light border-0" />
+                                </div>
+                                <span asp-validation-for="NationalId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="DateOfBirth" class="form-label small fw-bold text-uppercase text-muted">تاريخ الميلاد</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-calendar text-muted"></i></span>
+                                    <input asp-for="DateOfBirth" type="date" value="@(Model.DateOfBirth?.ToString("yyyy-MM-dd"))" class="form-control bg-light border-0" />
+                                </div>
+                                <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Gender" class="form-label small fw-bold text-uppercase text-muted">الجنس</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-venus-mars text-muted"></i></span>
+                                    <select asp-for="Gender" class="form-select bg-light border-0">
+                                        <option value="">اختر الجنس</option>
+                                        <option value="Male">ذكر</option>
+                                        <option value="Female">أنثى</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="CountryAr" class="form-label small fw-bold text-uppercase text-muted">الدولة</label>
+                                <input asp-for="CountryAr" class="form-control bg-light border-0" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="CityAr" class="form-label small fw-bold text-uppercase text-muted">المدينة</label>
+                                <input asp-for="CityAr" class="form-control bg-light border-0" />
+                            </div>
+
+                           
+
+                            <div class="col-12">
+                                <label asp-for="AddressAr" class="form-label small fw-bold text-uppercase text-muted">العنوان</label>
+                                <textarea asp-for="AddressAr" class="form-control bg-light border-0" rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary px-5 py-2 shadow-sm">
+                                <i class="fas fa-save me-2 ms-2"></i> حفظ التعديلات
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- قسم الأمان / تغيير كلمة المرور -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-shield-alt me-2 ms-2 text-primary"></i>إعدادات الأمان وتغيير كلمة المرور</h5>
+                </div>
+                <div class="card-body p-4">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                            <i class="fas fa-exclamation-circle me-2 ms-2"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+                        </div>
+                    }
+                    
+                    <form asp-controller="Account" asp-action="ChangePassword" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-uppercase text-muted">كلمة المرور الحالية</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-lock text-muted"></i></span>
+                                    <input name="OldPassword" type="password" class="form-control bg-light border-0" required />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-uppercase text-muted">كلمة المرور الجديدة</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-key text-muted"></i></span>
+                                    <input name="NewPassword" type="password" class="form-control bg-light border-0" required minlength="8" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-uppercase text-muted">تأكيد كلمة المرور الجديدة</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-check-circle text-muted"></i></span>
+                                    <input name="ConfirmPassword" type="password" class="form-control bg-light border-0" required />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-dark px-5 py-2 shadow-sm">
+                                <i class="fas fa-sync me-2 ms-2"></i> تحديث كلمة المرور
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profileImagePreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
+
+<style>
+    .bg-light { background-color: #f8f9fa !important; }
+    .bg-soft-primary { background-color: rgba(13, 110, 253, 0.1); color: #0d6efd; }
+    .form-control:focus, .form-select:focus {
+        background-color: #fff !important;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+        border: 1px solid rgba(13, 110, 253, 0.2) !important;
+    }
+</style>

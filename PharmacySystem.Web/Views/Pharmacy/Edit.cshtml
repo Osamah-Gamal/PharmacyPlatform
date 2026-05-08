@@ -1,0 +1,130 @@
+@model PharmacySystem.Domain.Entities.Pharmacy
+@{
+    ViewData["Title"] = "تعديل بيانات الصيدلية";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">إدارة بيانات الصيدلية</h1>
+        <p class="text-muted">تعديل وكتابة البيانات الخاصة بـ <span class="text-primary fw-bold">@Model.PharmacyNameAr</span>.</p>
+    </div>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="card border-0 shadow-lg rounded-4 p-5 bg-white">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">البيانات الأساسية</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-md-8">
+                <label asp-for="PharmacyNameAr" class="form-label fw-bold">اسم الصيدلية</label>
+                <input asp-for="PharmacyNameAr" class="form-control py-3 rounded-3" />
+                <span asp-validation-for="PharmacyNameAr" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LicenseNumber" class="form-label fw-bold">رقم الترخيص</label>
+                <input asp-for="LicenseNumber" class="form-control py-3 rounded-3" />
+            </div>
+
+            <div class="col-12 mb-2 mt-4 border-top pt-4">
+                 <label class="form-label fw-bold text-primary">شعار الصيدلية (اللوجو)</label>
+                 <div class="d-flex align-items-center gap-4 mt-2">
+                     <div class="position-relative">
+                         <img src="@(string.IsNullOrEmpty(Model.Logo) ? "/img/default-pharmacy.png" : Model.Logo)" 
+                              alt="Pharmacy Logo" class="rounded-circle shadow-sm border" id="logoPreview" 
+                              style="width: 120px; height: 120px; object-fit: cover;" onerror="this.src='https://ui-avatars.com/api/?name=Pharmacy&background=0D6EFD&color=fff&size=128'"/>
+                         <label for="logoFile" class="btn btn-sm btn-primary position-absolute bottom-0 end-0 rounded-circle shadow" 
+                                style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                             <i class="bi bi-camera"></i>
+                         </label>
+                         <input type="file" name="logoFile" id="logoFile" class="d-none" accept="image/*" onchange="previewLogo(this)" />
+                     </div>
+                     <div class="flex-grow-1">
+                         <h6 class="fw-bold mb-1 text-dark">تحديث شعار الصيدلية</h6>
+                         <p class="text-muted small mb-0">اختر شعاراً دقيقاً ومناسباً لعرضه في لوحة الصيدليات.</p>
+                         <small class="text-muted">الحد الأقصى لحجم الصورة: 5 ميجابايت.</small>
+                     </div>
+                 </div>
+             </div>
+        </div>
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">الموقع الجغرافي</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <label asp-for="CityAr" class="form-label fw-bold">المدينة</label>
+                <input asp-for="CityAr" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="District" class="form-label fw-bold">المنطقة / الحي</label>
+                <input asp-for="District" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AddressAr" class="form-label fw-bold">العنوان بالتفصيل</label>
+                <input asp-for="AddressAr" class="form-control py-3 rounded-3" />
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">بيانات التواصل</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <label asp-for="Phone" class="form-label fw-bold">رقم الهاتف الأساسي</label>
+                <input asp-for="Phone" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Phone2" class="form-label fw-bold">رقم هاتف إضافي</label>
+                <input asp-for="Phone2" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Email" class="form-label fw-bold">البريد الإلكتروني</label>
+                <input asp-for="Email" class="form-control py-3 rounded-3" type="email" />
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">ساعات العمل والتوصيل</h5>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <label asp-for="OpeningTime" class="form-label fw-bold">وقت الفتح</label>
+                <input asp-for="OpeningTime" class="form-control py-3 rounded-3" type="time" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="ClosingTime" class="form-label fw-bold">وقت الإغلاق</label>
+                <input asp-for="ClosingTime" class="form-control py-3 rounded-3" type="time" />
+            </div>
+            <div class="col-md-3">
+                <div class="form-check form-switch p-3 bg-light rounded-3 mt-3">
+                    <input class="form-check-input ms-0 me-3" type="checkbox" asp-for="HasDelivery">
+                    <label class="form-check-label fw-bold" asp-for="HasDelivery">يوجد مندوب توصيل؟</label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="DeliveryRadius" class="form-label fw-bold">نطاق التوصيل (كم)</label>
+                <input asp-for="DeliveryRadius" class="form-control py-3 rounded-3" type="number" />
+            </div>
+
+            <div class="col-12 pt-5 border-top mt-5">
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold shadow-sm">حفظ بيانات الصيدلية</button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-dark btn-lg px-5 rounded-pill">إلغاء التعديلات</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function previewLogo(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('logoPreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
+
+
+
+

@@ -1,0 +1,121 @@
+@model PharmacySystem.Domain.Entities.Pharmacy
+@{
+    ViewData["Title"] = "Register Pharmacy Node";
+}
+
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+<div class="container py-4" style="max-width: 800px;">
+    <div class="mb-4 text-center">
+        <h1 class="fw-bold">تسجيل صيدلية جديدة</h1>
+        <p class="text-muted">إضافة بيانات الصيدلية الجديدة لتكون جاهزة للعمل في شبكة الصيدليات.</p>
+    </div>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="card border-0 shadow-lg rounded-4 p-5">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-4">
+            <div class="col-12">
+                <label asp-for="PharmacyNameAr" class="form-label fw-bold">اسم الصيدلية</label>
+                <input asp-for="PharmacyNameAr" class="form-control py-3 rounded-3 shadow-none" placeholder="مثال: صيدلية الأمل المركزية" />
+                <span asp-validation-for="PharmacyNameAr" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 mb-2">
+                 <label class="form-label fw-bold text-primary">شعار الصيدلية (اللوجو)</label>
+                 <div class="d-flex align-items-center gap-4 mt-2">
+                     <div class="position-relative">
+                         <img src="https://ui-avatars.com/api/?name=Pharmacy&background=0D6EFD&color=fff&size=128" 
+                              alt="Pharmacy Logo" class="rounded-circle shadow-sm border" id="logoPreview" 
+                              style="width: 100px; height: 100px; object-fit: cover;" />
+                         <label for="logoFile" class="btn btn-sm btn-primary position-absolute bottom-0 end-0 rounded-circle shadow" 
+                                style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                             <i class="bi bi-camera"></i>
+                         </label>
+                         <input type="file" name="logoFile" id="logoFile" class="d-none" accept="image/*" onchange="previewLogo(this)" />
+                     </div>
+                     <div class="flex-grow-1">
+                         <h6 class="fw-bold mb-1 text-dark">الهوية البصرية</h6>
+                         <p class="text-muted small mb-0">اختر شعاراً لتمثيل الصيدلية داخل النظام وشبكة المستخدمين.</p>
+                     </div>
+                 </div>
+             </div>
+
+            <div class="col-md-6">
+                <label asp-for="LicenseNumber" class="form-label fw-bold">رقم الترخيص</label>
+                <input asp-for="LicenseNumber" class="form-control py-3 rounded-3 shadow-none" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label fw-bold">رقم الهاتف والتواصل</label>
+                <input asp-for="Phone" class="form-control py-3 rounded-3 shadow-none" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CountryAr" class="form-label fw-bold">الدولة</label>
+                <input asp-for="CountryAr" class="form-control py-3 rounded-3 shadow-none" value="اليمن" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CityAr" class="form-label fw-bold">المدينة</label>
+                <input asp-for="CityAr" class="form-control py-3 rounded-3 shadow-none" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="AddressAr" class="form-label fw-bold">العنوان بالتفصيل</label>
+                <textarea asp-for="AddressAr" class="form-control rounded-3 shadow-none" rows="2"></textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="OpeningTime" class="form-label fw-bold">وقت الفتح والعمل (UTC)</label>
+                <input asp-for="OpeningTime" class="form-control py-3 rounded-3 shadow-none" type="time" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ClosingTime" class="form-label fw-bold">وقت الإغلاق (UTC)</label>
+                <input asp-for="ClosingTime" class="form-control py-3 rounded-3 shadow-none" type="time" />
+            </div>
+
+            <div class="col-12">
+                <div class="form-check form-switch bg-light p-3 rounded-3">
+                    <input class="form-check-input ms-0 me-3" type="checkbox" asp-for="HasDelivery">
+                    <label class="form-check-label fw-bold" asp-for="HasDelivery">تفعيل وتوفير مندوب التوصيل؟</label>
+                </div>
+            </div>
+
+            <div class="col-12 pt-4">
+                <button type="submit" class="btn btn-success btn-lg w-100 py-3 rounded-pill fw-bold shadow-sm transition-scale">
+                    تفعيل الصيدلية
+                </button>
+                <a asp-action="Index" class="btn btn-link w-100 text-muted mt-2">إلغاء التسجيل</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+@section Scripts {
+    <script>
+        function previewLogo(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('logoPreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
+
+
+
+

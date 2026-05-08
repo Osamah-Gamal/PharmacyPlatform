@@ -1,0 +1,186 @@
+@model IEnumerable<PharmacySystem.Application.DTOs.HostingRequestDto>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@inject IHtmlLocalizer<SharedResource> SharedLocalizer
+
+@{
+    ViewData["Title"] = "لوحة الاستضافة";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">الطلبات المعلقة</h2>
+            <p class="text-muted small mb-0">مراجعة طلبات استضافة المنشآت</p>
+        </div>
+        <span class="badge bg-primary px-3 py-2 rounded-pill shadow-sm">@Model.Count() @Localizer["Count"]</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 glass-card rounded-5 border-0 shadow-sm">
+            <i class="bi bi-inbox display-1 text-muted opacity-25"></i>
+            <p class="lead mt-3 text-muted">لا توجد طلبات معلقة</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var request in Model)
+            {
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="row g-0">
+                            <div class="col-md-3 @(request.RequestType == "Pharmacy" ? "bg-info" : "bg-primary") text-white p-4 d-flex flex-column justify-content-center text-center">
+                                <div class="display-5 mb-2">
+                                    <i class="bi @(request.RequestType == "Pharmacy" ? "bi-hospital" : "bi-building")"></i>
+                                </div>
+                                <h4 class="fw-bold mb-0">@(request.RequestType == "Pharmacy" ? "صيدلية" : "شركة")</h4>
+                                <span class="badge bg-white text-dark rounded-pill mt-2 mx-auto px-3">@request.PlanNameAr</span>
+                                <div class="mt-3 small opacity-75">
+                                    <i class="bi bi-calendar-event me-1 ms-1"></i> @request.CreatedAt.ToString("yyyy/MM/dd HH:mm")
+                                </div>
+                                @if (!request.IsRead)
+                                {
+                                    <div class="mt-3">
+                                        <span class="badge bg-warning text-dark border-0 shadow-sm unread-badge" data-id="@request.Id">جديد</span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-md-9 bg-white p-4">
+                                <div class="row g-4">
+                                    <div class="col-md-6 border-end-md">
+                                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle-fill me-2 ms-2"></i>معلومات المنشأة</h5>
+                                        <div class="mb-2">
+                                            <label class="small text-muted d-block">الإسم</label>
+                                            <span class="fw-bold fs-5">@(request.RequestType == "Pharmacy" ? request.PharmacyNameAr : request.CompanyNameAr)</span>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <label class="small text-muted d-block">المدينة</label>
+                                                <span>@(request.RequestType == "Pharmacy" ? request.PharmacyCityAr : request.CompanyCityAr)</span>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="small text-muted d-block">الدولة</label>
+                                                <span>@(request.RequestType == "Pharmacy" ? request.PharmacyCountryAr : request.CompanyCountryAr)</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2">
+                                            <label class="small text-muted d-block">العنوان</label>
+                                            <span class="small">@(request.RequestType == "Pharmacy" ? request.PharmacyAddressAr : request.CompanyAddressAr)</span>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(request.PharmacyLicense) || !string.IsNullOrEmpty(request.CommercialRegister))
+                                        {
+                                            <div class="mt-2">
+                                                <label class="small text-muted d-block">رقم الترخيص/السجل</label>
+                                                <span class="badge bg-light text-dark border">@(request.RequestType == "Pharmacy" ? request.PharmacyLicense : request.CommercialRegister)</span>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-person-badge-fill me-2 ms-2"></i>معلومات مقدم الطلب</h5>
+                                        <div class="mb-2 text-truncate">
+                                            <label class="small text-muted d-block">@SharedLocalizer["Requester"]</label>
+                                            <span class="fw-bold">@request.RequesterName</span> 
+                                            <span class="small text-muted">(@request.RequesterPosition)</span>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="small text-muted d-block">@SharedLocalizer["Email"]</label>
+                                            <a href="mailto:@request.RequesterEmail" class="text-decoration-none">@request.RequesterEmail</a>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted d-block">الهاتف</label>
+                                            <span>@request.RequesterPhone</span>
+                                        </div>
+                                        
+                                        @if (!string.IsNullOrEmpty(request.Notes))
+                                        {
+                                            <div class="bg-light p-2 rounded-3 small">
+                                                <i class="bi bi-chat-left-text me-1 ms-1 text-muted"></i>
+                                                <strong>ملاحظات:</strong> @request.Notes
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <hr class="my-4 opacity-10">
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="text-success fw-bold">
+                                        <i class="bi bi-currency-dollar me-1 ms-1"></i> @request.PlanPrice شهرياً
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <form asp-action="Approve" asp-route-id="@request.Id" method="post" onsubmit="return confirm('هل أنت متأكد من الموافقة على هذا الطلب؟');">
+                                            <button type="submit" class="btn btn-success px-4 rounded-pill shadow-sm fw-bold">
+                                                <i class="bi bi-check-lg me-1 ms-1"></i> @SharedLocalizer["Approve"]
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-outline-danger px-4 rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#rejectModal-@request.Id">
+                                            <i class="bi bi-x-lg me-1 ms-1"></i> @SharedLocalizer["Reject"]
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reject Modal -->
+                    <div class="modal fade" id="rejectModal-@request.Id" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content border-0 shadow-lg rounded-4">
+                                <form asp-action="Reject" asp-route-id="@request.Id" method="post">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title fw-bold">رفض الطلب</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body py-4">
+                                        <p class="text-muted small mb-3">هل أنت متأكد من رفض هذا الطلب؟ سيتم إخطار المستخدم بالقرار.</p>
+                                        <label class="form-label fw-bold small text-uppercase">سبب الرفض</label>
+                                        <textarea name="ReasonAr" class="form-control rounded-3 bg-light border-0" rows="4" required placeholder="يرجى توضيح سبب الرفض..."></textarea>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-light px-4 rounded-pill fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                                        <button type="submit" class="btn btn-danger px-4 rounded-pill shadow-sm fw-bold">إرسال الرفض</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .glass-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); }
+    @@media (min-width: 768px) {
+        .border-end-md { border-inline-end: 1px solid rgba(0,0,0,0.05); }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Mark as read when card is scrolled into view or immediately for simple demo
+            $('.unread-badge').each(function() {
+                const badge = $(this);
+                const id = badge.data('id');
+                
+                // For simplicity, mark as read after 2 seconds of being visible
+                setTimeout(() => {
+                    $.post('/Hosting/MarkAsRead', { id: id, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() })
+                        .done(function() {
+                            badge.fadeOut();
+                            // Also update the sidebar badge if possible
+                            updateBadge('hosting-badge', -1);
+                        });
+                }, 2000);
+            });
+        });
+    </script>
+}
+
+
+
+

@@ -1,0 +1,44 @@
+@model PharmacySystem.Domain.Entities.DrugCategory
+@{
+    ViewData["Title"] = "إضافة فئة دواء جديدة";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-0 py-4">
+                    <h4 class="mb-0 fw-bold text-primary">
+                        <i class="bi bi-plus-circle me-2"></i> إضافة فئة دواء جديدة
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="CreateDrugCategory" method="post" class="needs-validation" novalidate>
+                        @Html.AntiForgeryToken()
+                        <div class="mb-4">
+                            <label asp-for="CategoryNameAr" class="form-label fw-semibold">اسم الفئة <span class="text-danger">*</span></label>
+                            <input asp-for="CategoryNameAr" class="form-control form-control-lg rounded-3" required />
+                            <span asp-validation-for="CategoryNameAr" class="text-danger small"></span>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label asp-for="DescriptionAr" class="form-label fw-semibold">الوصف</label>
+                            <textarea asp-for="DescriptionAr" class="form-control form-control-lg rounded-3" rows="3"></textarea>
+                            <span asp-validation-for="DescriptionAr" class="text-danger small"></span>
+                        </div>
+                        
+                        <div class="d-flex gap-3 pt-3">
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 py-3 fw-bold">
+                                <i class="bi bi-check2-circle me-2"></i> حفظ الفئة
+                            </button>
+                            <a asp-action="DrugCategories" class="btn btn-outline-secondary rounded-pill px-5 py-3">
+                                <i class="bi bi-arrow-left me-2"></i> إلغاء
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

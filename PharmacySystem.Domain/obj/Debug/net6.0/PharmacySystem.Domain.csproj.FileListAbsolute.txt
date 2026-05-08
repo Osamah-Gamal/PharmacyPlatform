@@ -1,0 +1,12 @@
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\bin\Debug\net6.0\PharmacySystem.Domain.deps.json
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\bin\Debug\net6.0\PharmacySystem.Domain.dll
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\bin\Debug\net6.0\ref\PharmacySystem.Domain.dll
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\bin\Debug\net6.0\PharmacySystem.Domain.pdb
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\obj\Debug\net6.0\PharmacySystem.Domain.csproj.AssemblyReference.cache
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\obj\Debug\net6.0\PharmacySystem.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\obj\Debug\net6.0\PharmacySystem.Domain.AssemblyInfoInputs.cache
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\obj\Debug\net6.0\PharmacySystem.Domain.AssemblyInfo.cs
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\obj\Debug\net6.0\PharmacySystem.Domain.csproj.CoreCompileInputs.cache
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\obj\Debug\net6.0\PharmacySystem.Domain.dll
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\obj\Debug\net6.0\ref\PharmacySystem.Domain.dll
+C:\Users\Osamah\Desktop\new\PharmacySystem.Domain\obj\Debug\net6.0\PharmacySystem.Domain.pdb

@@ -1,0 +1,73 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.SubscriptionPlan>
+@{
+    ViewData["Title"] = "إدارة خطط الاشتراك";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="bi bi-card-checklist text-primary me-2"></i> خطط الاشتراك</h2>
+        <a asp-action="CreatePlan" class="btn btn-primary rounded-pill">
+            <i class="bi bi-plus-lg me-1"></i> إضافة خطة جديدة
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="px-4 py-3">اسم الخطة</th>
+                        <th class="py-3">النوع</th>
+                        <th class="py-3">السعر الشهري</th>
+                        <th class="py-3">السعر السنوي</th>
+                        <th class="py-3">القيود</th>
+                        <th class="py-3 text-center">الحالة</th>
+                        <th class="py-3 text-center">الترتيب</th>
+                        <th class="px-4 py-3 text-end">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="px-4">
+                                <span class="fw-bold">@item.PlanNameAr</span>
+                                <div class="small text-muted">@item.PlanNameAr</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-info-subtle text-info rounded-pill px-3">
+                                    @(item.PlanType == "Pharmacy" ? "صيدلية" : item.PlanType == "Company" ? "شركة" : "الكل")
+                                </span>
+                            </td>
+                            <td>@item.MonthlyPrice.ToString("C")</td>
+                            <td>@item.YearlyPrice.ToString("C")</td>
+                            <td>
+                                <div class="small">
+                                    @if(item.MaxDrugs.HasValue) { <div><i class="bi bi-capsule me-1"></i> أدوية: @item.MaxDrugs</div> }
+                                    @if(item.MaxUsers.HasValue) { <div><i class="bi bi-people me-1"></i> مستخدمين: @item.MaxUsers</div> }
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3">نشط</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3">معطل</span>
+                                }
+                            </td>
+                            <td class="text-center">@item.SortOrder</td>
+                            <td class="px-4 text-end">
+                                <a asp-action="EditPlan" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-pill me-1">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

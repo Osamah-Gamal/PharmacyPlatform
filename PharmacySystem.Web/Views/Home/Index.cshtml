@@ -1,0 +1,796 @@
+ @model PharmacySystem.Web.Models.HomeViewModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+
+@{
+    ViewData["Title"] = "الرئيسية";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<!-- Hero Section with Enhanced Design -->
+<div class="hero-section py-5 mb-5 rounded-4 shadow-lg" style="background: linear-gradient(135deg, #0f2b4d 0%, #1a4a7a 100%); color: white; position: relative; overflow: hidden;">
+    <!-- Animated Background Elements -->
+    <div class="position-absolute w-100 h-100" style="top: 0; right: 0; overflow: hidden; opacity: 0.1;">
+        <div class="position-absolute" style="top: -50px; right: -50px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%); border-radius: 50%;"></div>
+        <div class="position-absolute" style="bottom: -80px; left: -80px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 70%); border-radius: 50%;"></div>
+    </div>
+    
+    <div class="container py-5 text-center position-relative">
+        <!-- Animated Pill Icon -->
+        <div class="mb-4 animate__animated animate__bounceIn">
+            <i class="bi bi-capsule-pill fs-1 text-white-50 animate-pulse"></i>
+        </div>
+        
+        <h1 class="display-3 fw-bold mb-3 animate__animated animate__fadeInUp" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">نظام إدارة الصيدليات والشركات</h1>
+        <p class="lead mb-4 opacity-90 animate__animated animate__fadeInUp animate__delay-1s" style="font-size: 1.3rem;">البوابة الموحدة للبحث عن الأدوية، الصيدليات، والمصنعين الموثوقين</p>
+        
+        <!-- Search Button -->
+        <div class="animate__animated animate__fadeInUp animate__delay-1s">
+            <button id="showSearchBtn" class="btn btn-search-trigger btn-lg rounded-pill px-5 fw-bold shadow-lg" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.3); color: white;">
+                <i class="bi bi-search me-2"></i> بحث عن صيدلية أو شركة
+                <i class="bi bi-chevron-down me-1"></i>
+            </button>
+        </div>
+        
+        <!-- Search Panel -->
+        <div id="searchPanel" class="search-panel mt-4" style="display: none; max-width: 600px; margin: 0 auto;">
+            <div class="card border-0 rounded-4 shadow-lg overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-dark mb-0">
+                            <i class="bi bi-search text-primary me-2"></i>بحث
+                        </h5>
+                        <button id="closeSearchBtn" class="btn-close"></button>
+                    </div>
+                    
+                    <!-- Search Input -->
+                    <div class="mb-3">
+                        <input type="text" id="searchInput" class="form-control form-control-lg rounded-pill" 
+                               placeholder="ابحث عن صيدلية، شركة، أو دواء..." 
+                               style="padding: 12px 20px;">
+                    </div>
+                    
+                    <!-- Search Type Filters -->
+                    <div class="d-flex gap-2 justify-content-center mb-3">
+                        <button class="filter-btn active" data-type="all">الكل</button>
+                        <button class="filter-btn" data-type="pharmacies">صيدليات</button>
+                        <button class="filter-btn" data-type="companies">شركات</button>
+                        <button class="filter-btn" data-type="drugs">أدوية</button>
+                    </div>
+                    
+                    <!-- Loading Indicator -->
+                    <div id="searchLoading" class="text-center py-3" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">جاري البحث...</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Results -->
+                    <div id="searchResults" class="search-results" style="max-height: 400px; overflow-y: auto; display: none;">
+                        <!-- Results will be inserted here -->
+                    </div>
+                    
+                    <!-- Initial Message -->
+                    <div id="searchInitialMessage" class="text-center py-4 text-muted">
+                        <i class="bi bi-search fs-1 d-block mb-2"></i>
+                        <p>اكتب كلمة البحث للبدء</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        @if (!User.Identity?.IsAuthenticated ?? true)
+        {
+            <div class="d-flex gap-3 justify-content-center mt-4 animate__animated animate__fadeInUp animate__delay-2s">
+                <a asp-controller="Account" asp-action="Login" class="btn btn-glow btn-light btn-lg px-5 rounded-pill fw-bold shadow-lg">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>تسجيل الدخول
+                </a>
+                <a asp-controller="Hosting" asp-action="RequestHosting" class="btn btn-outline-glow btn-outline-light btn-lg px-5 rounded-pill fw-bold">
+                    <i class="bi bi-building-add me-2"></i>انضم إلينا
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="mt-4 animate__animated animate__fadeInUp animate__delay-2s">
+                <a asp-controller="Hosting" asp-action="RequestHosting" class="btn btn-warning btn-lg px-5 rounded-pill fw-bold shadow-lg pulse-btn">
+                    <i class="bi bi-plus-circle-fill me-2"></i>انضم إلينا الآن
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.7rem;">
+                        جديد
+                        <span class="visually-hidden">عروض حصرية</span>
+                    </span>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="container mb-5">
+    <!-- Statistics Section - Real Data from Database -->
+    <div class="row g-4 mb-5 text-center">
+        <div class="col-md-3 col-6">
+            <div class="stat-card bg-white rounded-4 p-4 shadow-sm">
+                <i class="bi bi-shop fs-1 text-primary mb-3 d-block"></i>
+                <h3 class="fw-bold mb-0 text-primary" id="statPharmacies">@Model.TotalPharmacies</h3>
+                <p class="text-muted mb-0">صيدلية موثقة</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card bg-white rounded-4 p-4 shadow-sm">
+                <i class="bi bi-building fs-1 text-success mb-3 d-block"></i>
+                <h3 class="fw-bold mb-0 text-success" id="statCompanies">@Model.TotalCompanies</h3>
+                <p class="text-muted mb-0">شركة تصنيع</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card bg-white rounded-4 p-4 shadow-sm">
+                <i class="bi bi-capsule fs-1 text-info mb-3 d-block"></i>
+                <h3 class="fw-bold mb-0 text-info" id="statDrugs">@Model.TotalDrugs</h3>
+                <p class="text-muted mb-0">دواء معتمد</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card bg-white rounded-4 p-4 shadow-sm">
+                <i class="bi bi-people fs-1 text-warning mb-3 d-block"></i>
+                <h3 class="fw-bold mb-0 text-warning">@Model.TotalUsers.ToString("N0")</h3>
+                <p class="text-muted mb-0">عميل راضٍ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Summary Bar (shows when searching) -->
+    <div id="resultsSummary" class="alert alert-info rounded-pill mb-4" style="display: none;">
+        <i class="bi bi-info-circle me-2"></i>
+        <span id="resultsCountText"></span>
+        <button id="clearSearch" class="btn btn-sm btn-link float-@(isRTL ? "start" : "end")">✕ مسح البحث</button>
+    </div>
+
+    <!-- Pharmacies Section -->
+    <div class="row g-4" id="pharmaciesSection">
+        <div class="col-lg-8">
+            <div class="section-header mb-4 text-center">
+                <h3 class="fw-bold display-6" style="color: #1e3c72;">
+                    <i class="bi bi-shop ms-2 text-primary"></i> أبرز الصيدليات
+                </h3>
+                <div class="gradient-line mx-auto mt-2" style="width: 80px; height: 4px; background: linear-gradient(90deg, #2a5298, #4a90e2); border-radius: 2px;"></div>
+            </div>
+            
+            <div class="row g-4" id="pharmaciesList">
+                @if (Model.FeaturedPharmacies != null && Model.FeaturedPharmacies.Any())
+                {
+                    @foreach (var p in Model.FeaturedPharmacies)
+                    {
+                        <div class="col-md-6 pharmacy-item" data-name="@p.PharmacyNameAr" data-city="@p.CityAr" data-district="@p.District">
+                            <div class="pharmacy-card card border-0 shadow-lg rounded-4 overflow-hidden transition-all h-100">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="pharmacy-logo bg-gradient-primary rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 70px; height: 70px;">
+                                            @if (!string.IsNullOrEmpty(p.Logo))
+                                            {
+                                                <img src="@p.Logo" class="img-fluid rounded-3" alt="@p.PharmacyNameAr" />
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-hospital fs-2 text-white"></i>
+                                            }
+                                        </div>
+                                        <div class="flex-grow-1 text-end">
+                                            <h5 class="fw-bold mb-1">@p.PharmacyNameAr</h5>
+                                            <div class="d-flex align-items-center justify-content-end gap-2 mb-2">
+                                                <i class="bi bi-geo-alt-fill text-primary small"></i>
+                                                <span class="text-muted small">@p.CityAr، @p.District</span>
+                                            </div>
+                                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                             
+                                                <a asp-controller="Pharmacy" asp-action="Details" asp-route-id="@p.Id" class="btn btn-primary btn-sm rounded-pill px-3">
+                                                    عرض التفاصيل <i class="bi bi-arrow-@(isRTL ? "left" : "right")-short me-1"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent border-0 pb-3 px-4 text-end">
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                    <i class="bi bi-star-half text-warning"></i>
+                                    <span class="text-muted small me-2">(4.8)</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5">
+                        <div class="empty-state">
+                            <i class="bi bi-shop-slash fs-1 text-muted"></i>
+                            <p class="text-muted mt-3">لا توجد صيدليات مضافة حالياً.</p>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+          
+        </div>
+
+        <!-- Companies Section -->
+        <div class="col-lg-4">
+            <div class="section-header mb-4 text-center">
+                <h3 class="fw-bold display-6" style="color: #1e3c72;">
+                    <i class="bi bi-building ms-2 text-success"></i>شركات التصنيع 
+                </h3>
+                <div class="gradient-line mx-auto mt-2" style="width: 80px; height: 4px; background: linear-gradient(90deg, #28a745, #20c997); border-radius: 2px;"></div>
+            </div>
+            
+            <div class="d-flex flex-column gap-3" id="companiesList">
+                @if (Model.TopManufacturers != null && Model.TopManufacturers.Any())
+                {
+                    @foreach (var c in Model.TopManufacturers)
+                    {
+                        <div class="company-item" data-name="@c.CompanyNameAr" data-country="@c.CountryAr">
+                            <div class="company-card card border-0 shadow-lg rounded-4 overflow-hidden transition-all">
+                                <div class="card-body p-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="company-logo bg-white border-2 border-success rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 55px; height: 55px;">
+                                            @if (!string.IsNullOrEmpty(c.Logo))
+                                            {
+                                                <img src="@c.Logo" class="img-fluid rounded-circle" alt="@c.CompanyNameAr" />
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-building fs-2 text-success"></i>
+                                            }
+                                        </div>
+                                        <div class="flex-grow-1 text-end">
+                                            <h6 class="fw-bold mb-1">@c.CompanyNameAr</h6>
+                                            <div class="d-flex align-items-center justify-content-end gap-2">
+                                                <i class="bi bi-geo-alt-fill text-success small"></i>
+                                                <span class="text-muted small">@c.CountryAr</span>
+                                            </div>
+                                        </div>
+                                        <a asp-controller="Company" asp-action="Details" asp-route-id="@c.Id" class="btn btn-success btn-sm rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 35px; height: 35px;">
+                                            <i class="bi bi-chevron-@(isRTL ? "left" : "right") fs-5"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state text-center py-5 bg-white rounded-4 shadow-sm">
+                        <i class="bi bi-building-slash fs-1 text-muted"></i>
+                        <p class="text-muted mt-3 mb-0">لا توجد شركات مسجلة.</p>
+                    </div>
+                }
+            </div>
+           
+        </div>
+    </div>
+  
+</div>
+
+<style>
+    /* Essential Styles */
+    .transition-all {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .pharmacy-card:hover, .company-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .stat-card {
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px -12px rgba(0, 0, 0, 0.1) !important;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    }
+    
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #2a5298, #1e3c72);
+    }
+    
+    .btn-glow {
+        transition: all 0.3s ease;
+        box-shadow: 0 0 15px rgba(255,255,255,0.3);
+    }
+    
+    .btn-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 25px rgba(255,255,255,0.5);
+        background-color: #ffffff;
+        color: #1e3c72 !important;
+    }
+    
+    .btn-outline-glow {
+        transition: all 0.3s ease;
+        border-width: 2px;
+    }
+    
+    .btn-outline-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(255,255,255,0.4);
+        background-color: rgba(255,255,255,0.1);
+    }
+    
+    .pulse-btn {
+        animation: pulse 2s infinite;
+        position: relative;
+    }
+    
+    @@keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7);
+        }
+        70% {
+            box-shadow: 0 0 0 15px rgba(255, 193, 7, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
+        }
+    }
+    
+    .animate-pulse {
+        animation: softPulse 2s infinite;
+    }
+    
+    @@keyframes softPulse {
+        0%, 100% { opacity: 0.6; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.05); }
+    }
+    
+    .gradient-line {
+        background: linear-gradient(90deg, #2a5298, #4a90e2);
+    }
+    
+    /* Search Panel Styles */
+    .search-panel {
+        animation: slideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .btn-search-trigger {
+        transition: all 0.3s ease;
+    }
+    
+    .btn-search-trigger:hover {
+        background: rgba(255,255,255,0.3) !important;
+        transform: translateY(-2px);
+    }
+    
+    .filter-btn {
+        padding: 8px 20px;
+        border-radius: 50px;
+        border: 1px solid #dee2e6;
+        background: white;
+        color: #495057;
+        transition: all 0.2s ease;
+        font-size: 0.9rem;
+    }
+    
+    .filter-btn.active {
+        background: linear-gradient(135deg, #2a5298, #1e3c72);
+        color: white;
+        border-color: transparent;
+    }
+    
+    .filter-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .search-result-item {
+        border-bottom: 1px solid #f0f0f0;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    
+    .search-result-item:hover {
+        background: #f8f9fa;
+        transform: translateX(@(isRTL ? "-5px" : "5px"));
+    }
+    
+    .search-result-item:last-child {
+        border-bottom: none;
+    }
+    
+    .result-type-badge {
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 50px;
+    }
+    
+    /* Responsive Adjustments */
+    @@media (max-width: 768px) {
+        .display-3 {
+            font-size: 2rem;
+        }
+        .lead {
+            font-size: 1rem;
+        }
+        .btn-lg {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.9rem;
+        }
+        .pharmacy-card .card-body {
+            padding: 1rem;
+        }
+        .cta-section {
+            padding: 2rem 1rem !important;
+        }
+        .cta-section h2 {
+            font-size: 1.5rem;
+        }
+        .filter-btn {
+            padding: 5px 12px;
+            font-size: 0.8rem;
+        }
+    }
+    
+    /* Loading Animation for Images */
+    img {
+        transition: opacity 0.3s ease;
+        opacity: 0;
+    }
+    
+    img.loaded {
+        opacity: 1;
+    }
+    
+    /* Scrollbar for search results */
+    .search-results::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .search-results::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    .search-results::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 10px;
+    }
+    
+    .search-results::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+</style>
+
+<!-- Animate.css CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    let currentSearchType = 'all';
+    let searchTimeout;
+    
+    // Image loader
+    document.querySelectorAll('img').forEach(img => {
+        if(img.complete) {
+            img.classList.add('loaded');
+        } else {
+            img.addEventListener('load', function() {
+                this.classList.add('loaded');
+            });
+        }
+    });
+    
+    // Search Panel Toggle
+    const showSearchBtn = document.getElementById('showSearchBtn');
+    const closeSearchBtn = document.getElementById('closeSearchBtn');
+    const searchPanel = document.getElementById('searchPanel');
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+    const searchLoading = document.getElementById('searchLoading');
+    const searchInitialMessage = document.getElementById('searchInitialMessage');
+    const resultsSummary = document.getElementById('resultsSummary');
+    const resultsCountText = document.getElementById('resultsCountText');
+    const clearSearchBtn = document.getElementById('clearSearch');
+    
+    if (showSearchBtn) {
+        showSearchBtn.addEventListener('click', function() {
+            if (searchPanel.style.display === 'none' || searchPanel.style.display === '') {
+                searchPanel.style.display = 'block';
+                searchInput.focus();
+                searchPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                searchPanel.style.display = 'none';
+            }
+        });
+    }
+    
+    if (closeSearchBtn) {
+        closeSearchBtn.addEventListener('click', function() {
+            searchPanel.style.display = 'none';
+        });
+    }
+    
+    // Close search panel when clicking outside
+    document.addEventListener('click', function(event) {
+        if (searchPanel && searchPanel.style.display === 'block') {
+            const isClickInside = searchPanel.contains(event.target) || showSearchBtn.contains(event.target);
+            if (!isClickInside) {
+                searchPanel.style.display = 'none';
+            }
+        }
+    });
+    
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentSearchType = this.getAttribute('data-type');
+            if (searchInput.value.trim().length > 0) {
+                performSearch();
+            }
+        });
+    });
+    
+    // Search input with debounce
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const searchTerm = this.value.trim();
+        
+        if (searchTerm.length === 0) {
+            searchResults.style.display = 'none';
+            searchInitialMessage.style.display = 'block';
+            resultsSummary.style.display = 'none';
+            clearFiltersAndShowAll();
+            return;
+        }
+        
+        searchTimeout = setTimeout(() => {
+            performSearch();
+        }, 500);
+    });
+    
+    // Clear search
+    if (clearSearchBtn) {
+        clearSearchBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            searchResults.style.display = 'none';
+            searchInitialMessage.style.display = 'block';
+            resultsSummary.style.display = 'none';
+            clearFiltersAndShowAll();
+            searchPanel.style.display = 'none';
+        });
+    }
+    
+    function performSearch() {
+        const searchTerm = searchInput.value.trim();
+        if (searchTerm.length === 0) return;
+        
+        searchLoading.style.display = 'block';
+        searchInitialMessage.style.display = 'none';
+        searchResults.style.display = 'none';
+        
+        fetch(`/Home/SearchApi?searchTerm=${encodeURIComponent(searchTerm)}&type=${currentSearchType}`)
+            .then(response => response.json())
+            .then(data => {
+                searchLoading.style.display = 'none';
+                displayResults(data, searchTerm);
+            })
+            .catch(error => {
+                console.error('Search error:', error);
+                searchLoading.style.display = 'none';
+                searchResults.innerHTML = '<div class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle fs-3"></i><p>حدث خطأ في البحث</p></div>';
+                searchResults.style.display = 'block';
+            });
+    }
+    
+    function displayResults(data, searchTerm) {
+        const pharmacies = data.pharmacies || [];
+        const companies = data.companies || [];
+        const drugs = data.drugs || [];
+        
+        const totalResults = pharmacies.length + companies.length + drugs.length;
+        
+        if (totalResults === 0) {
+            searchResults.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="bi bi-search fs-1 text-muted d-block mb-2"></i>
+                    <p class="text-muted">لا توجد نتائج لـ "<strong>${escapeHtml(searchTerm)}</strong>"</p>
+                </div>
+            `;
+            searchResults.style.display = 'block';
+            resultsSummary.style.display = 'none';
+            highlightSearchResults([]);
+            return;
+        }
+        
+        // Build results HTML
+        let html = '';
+        
+        if (pharmacies.length > 0 && (currentSearchType === 'all' || currentSearchType === 'pharmacies')) {
+            html += `<div class="mb-3"><strong class="text-primary"><i class="bi bi-shop me-1"></i> الصيدليات (${pharmacies.length})</strong></div>`;
+            pharmacies.forEach(pharmacy => {
+                html += `
+                    <div class="search-result-item p-3" onclick="window.location.href='/Pharmacy/Details/${pharmacy.id}'">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                ${pharmacy.logo ? `<img src="${pharmacy.logo}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">` : '<i class="bi bi-hospital fs-4 text-primary"></i>'}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">${escapeHtml(pharmacy.name)}</div>
+                                <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i> ${escapeHtml(pharmacy.city)}، ${escapeHtml(pharmacy.district)}</div>
+                            </div>
+                            <span class="result-type-badge bg-primary bg-opacity-10 text-primary">صيدلية</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        if (companies.length > 0 && (currentSearchType === 'all' || currentSearchType === 'companies')) {
+            html += `<div class="mt-3 mb-2"><strong class="text-success"><i class="bi bi-building me-1"></i> الشركات (${companies.length})</strong></div>`;
+            companies.forEach(company => {
+                html += `
+                    <div class="search-result-item p-3" onclick="window.location.href='/Company/Details/${company.id}'">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                ${company.logo ? `<img src="${company.logo}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">` : '<i class="bi bi-building fs-4 text-success"></i>'}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">${escapeHtml(company.name)}</div>
+                                <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i> ${escapeHtml(company.country)}</div>
+                            </div>
+                            <span class="result-type-badge bg-success bg-opacity-10 text-success">شركة</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        if (drugs.length > 0 && (currentSearchType === 'all' || currentSearchType === 'drugs')) {
+            html += `<div class="mt-3 mb-2"><strong class="text-info"><i class="bi bi-capsule me-1"></i> الأدوية (${drugs.length})</strong></div>`;
+            drugs.forEach(drug => {
+                html += `
+                    <div class="search-result-item p-3" onclick="window.location.href='/Drug/Details/${drug.id}'">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                ${drug.image ? `<img src="${drug.image}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">` : '<i class="bi bi-capsule fs-4 text-info"></i>'}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">${escapeHtml(drug.name)}</div>
+                                <div class="small text-muted">${escapeHtml(drug.scientificName)}</div>
+                                <div class="small text-primary fw-bold">${drug.price} ${drug.currency}</div>
+                            </div>
+                            <span class="result-type-badge bg-info bg-opacity-10 text-info">دواء</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        searchResults.innerHTML = html;
+        searchResults.style.display = 'block';
+        
+        // Show summary and filter the page content
+        resultsCountText.innerHTML = `عرض ${totalResults} نتيجة لـ "<strong>${escapeHtml(searchTerm)}</strong>"`;
+        resultsSummary.style.display = 'block';
+        
+        // Filter the page content
+        filterPageContent(searchTerm.toLowerCase());
+    }
+    
+    function filterPageContent(searchTerm) {
+        // Filter pharmacies
+        const pharmacyItems = document.querySelectorAll('.pharmacy-item');
+        let visiblePharmacies = 0;
+        
+        pharmacyItems.forEach(item => {
+            const name = (item.getAttribute('data-name') || '').toLowerCase();
+            const city = (item.getAttribute('data-city') || '').toLowerCase();
+            const district = (item.getAttribute('data-district') || '').toLowerCase();
+            
+            const matches = name.includes(searchTerm) || city.includes(searchTerm) || district.includes(searchTerm);
+            item.style.display = matches ? 'block' : 'none';
+            if (matches) visiblePharmacies++;
+        });
+        
+        // Filter companies
+        const companyItems = document.querySelectorAll('.company-item');
+        let visibleCompanies = 0;
+        
+        companyItems.forEach(item => {
+            const name = (item.getAttribute('data-name') || '').toLowerCase();
+            const country = (item.getAttribute('data-country') || '').toLowerCase();
+            
+            const matches = name.includes(searchTerm) || country.includes(searchTerm);
+            item.style.display = matches ? 'block' : 'none';
+            if (matches) visibleCompanies++;
+        });
+        
+        // Update section visibility
+        const pharmaciesSection = document.getElementById('pharmaciesList');
+        const companiesSection = document.getElementById('companiesList');
+        
+        if (visiblePharmacies === 0 && searchTerm) {
+            const noResultPharmacy = document.getElementById('noResultPharmacy');
+            if (!noResultPharmacy) {
+                pharmaciesSection.insertAdjacentHTML('beforeend', 
+                    '<div id="noResultPharmacy" class="col-12 text-center py-4 text-muted"><i class="bi bi-shop-slash fs-3"></i><p>لا توجد صيدليات مطابقة</p></div>');
+            }
+        } else {
+            const noResultElement = document.getElementById('noResultPharmacy');
+            if (noResultElement) noResultElement.remove();
+        }
+        
+        if (visibleCompanies === 0 && searchTerm) {
+            const noResultCompany = document.getElementById('noResultCompany');
+            if (!noResultCompany) {
+                companiesSection.insertAdjacentHTML('beforeend',
+                    '<div id="noResultCompany" class="text-center py-4 text-muted"><i class="bi bi-building-slash fs-3"></i><p>لا توجد شركات مطابقة</p></div>');
+            }
+        } else {
+            const noResultElement = document.getElementById('noResultCompany');
+            if (noResultElement) noResultElement.remove();
+        }
+    }
+    
+    function clearFiltersAndShowAll() {
+        // Show all pharmacies
+        document.querySelectorAll('.pharmacy-item').forEach(item => {
+            item.style.display = 'block';
+        });
+        
+        // Show all companies
+        document.querySelectorAll('.company-item').forEach(item => {
+            item.style.display = 'block';
+        });
+        
+        // Remove no result messages
+        const noResultPharmacy = document.getElementById('noResultPharmacy');
+        if (noResultPharmacy) noResultPharmacy.remove();
+        
+        const noResultCompany = document.getElementById('noResultCompany');
+        if (noResultCompany) noResultCompany.remove();
+        
+        // Clear search input and results
+        searchInput.value = '';
+        searchResults.style.display = 'none';
+        searchInitialMessage.style.display = 'block';
+        resultsSummary.style.display = 'none';
+    }
+    
+    function highlightSearchResults(items) {
+        // Optional: highlight matching text in the page
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        if (!searchTerm) return;
+        
+        // Remove existing highlights
+        document.querySelectorAll('.search-highlight').forEach(el => {
+            const parent = el.parentNode;
+            parent.replaceChild(document.createTextNode(el.textContent), el);
+            parent.normalize();
+        });
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>

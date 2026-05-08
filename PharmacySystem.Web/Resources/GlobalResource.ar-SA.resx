@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TradeName" xml:space="preserve"><value>الاسم التجاري</value></data>
+  <data name="ScientificName" xml:space="preserve"><value>الاسم العلمي</value></data>
+  <data name="Description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="PharmacyName" xml:space="preserve"><value>اسم الصيدلية</value></data>
+  <data name="City" xml:space="preserve"><value>المدينة</value></data>
+  <data name="Address" xml:space="preserve"><value>العنوان</value></data>
+  <data name="CompanyName" xml:space="preserve"><value>اسم الشركة</value></data>
+  <data name="LicenseNumber" xml:space="preserve"><value>رقم الترخيص</value></data>
+  <data name="Country" xml:space="preserve"><value>الدولة</value></data>
+  <data name="Phone" xml:space="preserve"><value>الهاتف</value></data>
+  <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Website" xml:space="preserve"><value>الموقع الإلكتروني</value></data>
+  <data name="CommercialRegister" xml:space="preserve"><value>السجل التجاري</value></data>
+  <data name="TaxNumber" xml:space="preserve"><value>الرقم الضريبي</value></data>
+  <data name="ContactInfo" xml:space="preserve"><value>معلومات التواصل</value></data>
+  <data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="RememberMe" xml:space="preserve"><value>تذكرني</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>تأكيد كلمة المرور</value></data>
+  <data name="RequiredField" xml:space="preserve"><value>هذا الحقل مطلوب</value></data>
+  <data name="InvalidEmail" xml:space="preserve"><value>البريد الإلكتروني غير صالح</value></data>
+  <data name="PasswordLength" xml:space="preserve"><value>يجب أن تكون كلمة المرور 8 أحرف على الأقل</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>كلمة المرور وتأكيدها غير متطابقين</value></data>
+  <data name="Login" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Register" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>مرحباً بعودتك</value></data>
+  <data name="SignInToManage" xml:space="preserve"><value>سجل دخولك لإدارة منشأتك الصحية</value></data>
+  <data name="DontHaveAccount" xml:space="preserve"><value>ليس لديك حساب؟</value></data>
+  <data name="AlreadyHaveAccount" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
+  <data name="Logout" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Home" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="NodeNetwork" xml:space="preserve"><value>شبكة الصيدليات</value></data>
+  <data name="Manufacturers" xml:space="preserve"><value>الشركات المصنعة</value></data>
+  <data name="SecureMessaging" xml:space="preserve"><value>مراسلات آمنة</value></data>
+  <data name="ManagementCenter" xml:space="preserve"><value>مركز الإدارة</value></data>
+  <data name="HostingBoard" xml:space="preserve"><value>لوحة الاستضافة</value></data>
+  <data name="Security" xml:space="preserve"><value>الأمان</value></data>
+  <data name="AISafetyBlocks" xml:space="preserve"><value>حماية الذكاء الاصطناعي</value></data>
+  <data name="HomePortal" xml:space="preserve"><value>بوابة النظام</value></data>
+  <data name="JoinNetwork" xml:space="preserve"><value>انضم للشبكة</value></data>
+  <data name="GetStarted" xml:space="preserve"><value>ابدأ الآن</value></data>
+  <data name="CreateAccountFor" xml:space="preserve"><value>أنشئ حساباً لصيدليتك أو شركتك</value></data>
+  <data name="ForgotPass" xml:space="preserve"><value>نسيت كلمة المرور؟</value></data>
+  <data name="HostingRequest" xml:space="preserve"><value>طلب استضافة</value></data>
+  <data name="Submit" xml:space="preserve"><value>إرسال</value></data>
+  <data name="Approve" xml:space="preserve"><value>موافقة</value></data>
+  <data name="Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="RequestType" xml:space="preserve"><value>نوع الطلب</value></data>
+  <data name="RequesterName" xml:space="preserve"><value>اسم مقدم الطلب</value></data>
+  <data name="RequesterEmail" xml:space="preserve"><value>بريد مقدم الطلب</value></data>
+  <data name="Plan" xml:space="preserve"><value>الخطة</value></data>
+  <data name="Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Actions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Send" xml:space="preserve"><value>إرسال</value></data>
+  <data name="Requester" xml:space="preserve"><value>مقدم الطلب</value></data>
+  <data name="SystemSettings" xml:space="preserve"><value>إعدادات النظام</value></data>
+  <data name="SaveInformation" xml:space="preserve"><value>حفظ المعلومات</value></data>
+  <data name="SettingsSaveInfo" xml:space="preserve"><value>سيتم تطبيق هذه الإعدادات على مستوى النظام بالكامل فور الحفظ.</value></data>
+  <data name="UpdateSettings" xml:space="preserve"><value>تحديث الإعدادات</value></data>
+  <data name="ManufacturerCompanies" xml:space="preserve"><value>شركات الأدوية</value></data>
+  <data name="ManageManufacturers" xml:space="preserve"><value>إدارة المصنعين</value></data>
+  <data name="AddManufacturer" xml:space="preserve"><value>إضافة شركة مصنعة</value></data>
+  <data name="Active" xml:space="preserve"><value>نشـط</value></data>
+  <data name="Inactive" xml:space="preserve"><value>موقف</value></data>
+  <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="ConfirmDelete" xml:space="preserve"><value>تأكيد الحذف</value></data>
+  <data name="DeleteManufacturerInfo" xml:space="preserve"><value>هل أنت متأكد من حذف هذه الشركة؟ سيؤثر هذا على الأدوية المرتبطة بها.</value></data>
+  <data name="EntityInfo" xml:space="preserve"><value>بيانات المنشأة</value></data>
+  <data name="RequesterInfo" xml:space="preserve"><value>بيانات التواصل</value></data>
+  <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="LicenseID" xml:space="preserve"><value>رقم الترخيص / السجل</value></data>
+  <data name="Notes" xml:space="preserve"><value>ملاحظات إضافية</value></data>
+  <data name="PricePer" xml:space="preserve"><value>لكل</value></data>
+  <data name="ConfirmApprove" xml:space="preserve"><value>هل أنت متأكد من الموافقة على الطلب وترقية حساب المستخدم؟</value></data>
+  <data name="RejectConfirmText" xml:space="preserve"><value>سيتم إرسال سبب الرفض إلى المستخدم ولن يتم تفعيل حسابه كمدير.</value></data>
+  <data name="RejectReasonPlaceholder" xml:space="preserve"><value>اكتب سبب الرفض هنا...</value></data>
+  <data name="RejectReason" xml:space="preserve"><value>سبب الرفض</value></data>
+  <data name="ReviewHostingApplications" xml:space="preserve"><value>مراجعة طلبات الانضمام والاستضافة</value></data>
+  <data name="ManageSystemUsers" xml:space="preserve"><value>إدارة مستخدمي النظام</value></data>
+  <data name="User" xml:space="preserve"><value>المستخدم</value></data>
+  <data name="Roles" xml:space="preserve"><value>الصلاحيات</value></data>
+  <data name="ManageRoles" xml:space="preserve"><value>إدارة الأدوار</value></data>
+  <data name="RemoveRole" xml:space="preserve"><value>إزالة دور</value></data>
+  <data name="AddRole" xml:space="preserve"><value>إضافة دور</value></data>
+  <data name="ConfirmDeleteUser" xml:space="preserve"><value>هل أنت متأكد من حذف هذا المستخدم نهائياً؟ لا يمكن التراجع.</value></data>
+  <data name="AdminProtected" xml:space="preserve"><value>حساب محمي</value></data>
+  <data name="AssignEntity" xml:space="preserve"><value>ربط بالمنشأة</value></data>
+  <data name="AssignEntityInfo" xml:space="preserve"><value>يجب اختيار المنشأة التي سيديرها هذا المستخدم لتفعيل الصلاحية.</value></data>
+  <data name="AvailableEntities" xml:space="preserve"><value>المنشآت المتاحة (بدون مدير)</value></data>
+  <data name="SelectEntity" xml:space="preserve"><value>اختر من القائمة...</value></data>
+  <data name="Confirm" xml:space="preserve"><value>تأكيد</value></data>
+  <data name="AssignTo" xml:space="preserve"><value>تعيين كمدير لـ</value></data>
+  <data name="MyRequests" xml:space="preserve"><value>طلباتي</value></data>
+  <data name="MyHostingRequests" xml:space="preserve"><value>متابعة طلبات الاستضافة</value></data>
+  <data name="NoRequestsYet" xml:space="preserve"><value>لا توجد طلبات حالياً</value></data>
+  <data name="StartHostingInfo" xml:space="preserve"><value>يمكنك البدء بتقديم طلب استضافة لصيدليتك أو شركتك من هنا.</value></data>
+  <data name="NewRequest" xml:space="preserve"><value>طلب جديد</value></data>
+  <data name="Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="ConfirmCancel" xml:space="preserve"><value>هل أنت متأكد من إلغاء هذا الطلب؟</value></data>
+  <data name="CancelRequest" xml:space="preserve"><value>إلغاء الطلب</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>ملغـي</value></data>
+  <data name="Approved" xml:space="preserve"><value>مقـبول</value></data>
+  <data name="Rejected" xml:space="preserve"><value>مرفـوض</value></data>
+  <data name="Disabled" xml:space="preserve"><value>معطل</value></data>
+  <data name="Activate" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="StopNode" xml:space="preserve"><value>إيقاف المنصة</value></data>
+  <data name="StartNode" xml:space="preserve"><value>تشغيل المنصة</value></data>
+  <data name="DeleteNode" xml:space="preserve"><value>حذف المنصة</value></data>
+  <data name="EditConfiguration" xml:space="preserve"><value>تعديل الإعدادات</value></data>
+  <data name="ManageInventory" xml:space="preserve"><value>إدارة المخزون</value></data>
+  <data name="Stop" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="DeleteCompany" xml:space="preserve"><value>حذف الشركة</value></data>
+</root>

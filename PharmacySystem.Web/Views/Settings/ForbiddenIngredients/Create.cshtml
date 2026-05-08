@@ -1,0 +1,98 @@
+@model PharmacySystem.Domain.Entities.ForbiddenIngredient
+@{
+    ViewData["Title"] = "إضافة مكون ممنوع جديد";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header Section -->
+            <div class="text-center mb-5">
+                <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-shield-slash-fill fs-1"></i>
+                </div>
+                <h2 class="fw-bold text-dark mb-2">إضافة مكون ممنوع جديد</h2>
+                <p class="text-muted">قم بتسجيل أية مواد فعالة أو مكونات تعتبر محظورة دولياً أو صحياً لإدراجها في قائمة المراقبة الذكية.</p>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden position-relative">
+                <div class="position-absolute top-0 start-0 w-100 bg-danger" style="height: 5px;"></div>
+                <div class="card-body p-5">
+                    <form asp-action="CreateForbiddenIngredient" method="post" class="needs-validation" novalidate>
+                        <div class="row g-4">
+                            <!-- Field: Name Ar -->
+                            <div class="col-md-6">
+                                <label asp-for="IngredientNameAr" class="form-label fw-bold text-dark">اسم المكون (عربي)</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-capsule text-danger"></i></span>
+                                    <input asp-for="IngredientNameAr" class="form-control border-0 bg-light" placeholder="مثال: ترامادول" />
+                                </div>
+                                <span asp-validation-for="IngredientNameAr" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <!-- Field: Name En -->
+                            <div class="col-md-6">
+                                <label asp-for="IngredientName" class="form-label fw-bold text-dark">اسم المكون (انجليزي) <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-capsule text-danger"></i></span>
+                                    <input asp-for="IngredientName" class="form-control border-0 bg-light" placeholder="e.g. Tramadol" required />
+                                </div>
+                                <span asp-validation-for="IngredientName" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <!-- Field: Scientific Name -->
+                            <div class="col-12">
+                                <label asp-for="ScientificNameAr" class="form-label fw-bold text-dark">الاسم العلمي (إن وجد)</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-book text-muted"></i></span>
+                                    <input asp-for="ScientificNameAr" class="form-control border-0 bg-light" placeholder="أدخل التركيبة العلمية الكاملة للمكون..." />
+                                </div>
+                            </div>
+
+                            <!-- Field: Reason -->
+                            <div class="col-12">
+                                <label asp-for="ReasonAr" class="form-label fw-bold text-dark">شرح سبب الحظر</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0 align-items-start pt-3"><i class="bi bi-card-text text-muted"></i></span>
+                                    <textarea asp-for="ReasonAr" class="form-control form-control-lg border-0 bg-light" rows="4" placeholder="اكتب سبب حظر الدواء... (مثال: دواء يسبب الإدمان ولا يصرف إلا بقرارات خاصة)"></textarea>
+                                </div>
+                                <span asp-validation-for="ReasonAr" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <!-- Alert Info -->
+                            <div class="col-12 mt-4">
+                                <div class="alert alert-warning border-0 rounded-4 d-flex align-items-center mb-0">
+                                    <i class="bi bi-info-circle-fill fs-4 me-3 text-warning"></i>
+                                    <div>
+                                        <strong>ملاحظة هامة:</strong> إضافة هذا المكون ستقوم تلقائياً بتفعيل جرس الإنذار (الذكاء الاصطناعي) عند أي محاولة لإضافة دواء يحتوي على هذا المكون مستقبلاً وتغيير حالته إلى "محظور قيد المراجعة".
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex gap-3 justify-content-end mt-5 pt-4 border-top">
+                            <a asp-action="ForbiddenIngredients" class="btn btn-light btn-lg px-5 rounded-pill fw-bold text-muted hover-gray">
+                                <i class="bi bi-x-circle me-2 ms-1"></i> إلغاء
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-lg px-5 rounded-pill shadow-sm fw-bold hover-scale">
+                                <i class="bi bi-shield-check me-2 ms-1"></i> حفظ وتفعيل المراقب
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-scale { transition: transform 0.2s ease; }
+    .hover-scale:hover { transform: scale(1.03); }
+    .hover-gray { transition: background-color 0.2s ease; }
+    .hover-gray:hover { background-color: #e2e6ea !important; }
+    .input-group-text { border-right: 0 !important; }
+    .form-control:focus { box-shadow: none; background-color: #fff !important; border: 1px solid #dc3545 !important; }
+</style>
+

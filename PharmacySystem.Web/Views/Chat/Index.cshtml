@@ -1,0 +1,305 @@
+@model IEnumerable<PharmacySystem.Application.Interfaces.ChatMessageDto>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@inject IHtmlLocalizer<SharedResource> SharedLocalizer
+
+@{
+    ViewData["Title"] = "المحادثات والرسائل";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    var currentUserId = ViewBag.CurrentUserId as string;
+    var receiverId = ViewBag.ReceiverId as string;
+}
+
+<div class="container-fluid py-4 h-100">
+    <div class="row h-100">
+        <!-- Chat Area -->
+        <div class="col-md-8 col-lg-9 d-flex flex-column h-100 shadow-sm rounded-4 bg-white overflow-hidden p-0" style="min-height: 70vh;">
+            @if (string.IsNullOrEmpty(receiverId))
+            {
+                <div class="flex-grow-1 d-flex flex-column align-items-center justify-content-center text-muted">
+                    <i class="bi bi-chat-dots display-1 opacity-25"></i>
+                    <p class="mt-3">الرجاء اختيار جهة اتصال لبدء المحادثة</p>
+                </div>
+            }
+            else
+            {
+                <!-- Chat Header -->
+                <div class="p-3 border-bottom d-flex align-items-center bg-primary text-white">
+                    @if (!string.IsNullOrEmpty(ViewBag.ReceiverAvatar))
+                    {
+                        <img src="@ViewBag.ReceiverAvatar" class="rounded-circle shadow-sm @(isRTL ? "ms-3" : "me-3")" style="width: 45px; height: 45px; object-fit: cover;" alt="Avatar" />
+                    }
+                    else
+                    {
+                        <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold @(isRTL ? "ms-3" : "me-3")" style="width: 45px; height: 45px; font-size: 1.2rem; flex-shrink: 0;">
+                            @{
+                                var rn = ViewBag.ReceiverName as string;
+                                var initials = string.IsNullOrEmpty(rn) ? "" : rn.Length >= 2 ? rn.Substring(0, 2) : rn;
+                            }
+                            @initials
+                        </div>
+                    }
+                    <div>
+                        <h6 class="mb-0 fw-bold">@ViewBag.ReceiverName</h6>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div id="messagesList" class="flex-grow-1 p-4 overflow-auto d-flex flex-column gap-3 bg-light" style="max-height: 50vh;">
+                    @if (Model != null)
+                    {
+                        foreach (var msg in Model)
+                        {
+                            var isMine = msg.SenderId == currentUserId;
+                            <div class="d-flex mb-3 @(isMine ? "justify-content-end" : "justify-content-start")">
+                                @if (!isMine)
+                                {
+                                    @if (!string.IsNullOrEmpty(ViewBag.ReceiverAvatar as string))
+                                    {
+                                        <img src="@ViewBag.ReceiverAvatar" class="rounded-circle shadow-sm @(isRTL ? "ms-2" : "me-2")" style="width: 35px; height: 35px; object-fit: cover; align-self: flex-end;" alt="Avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold @(isRTL ? "ms-2" : "me-2")" style="width: 35px; height: 35px; font-size: 0.9rem; flex-shrink: 0; align-self: flex-end;">
+                                            @{
+                                                var rName = ViewBag.ReceiverName as string;
+                                                var inits = string.IsNullOrEmpty(rName) ? "" : rName.Length >= 2 ? rName.Substring(0, 2) : rName;
+                                            }
+                                            @inits
+                                        </div>
+                                    }
+                                }
+
+                                <div class="message-bubble p-3 rounded-4 shadow-sm @(isMine ? "bg-primary text-white sender-bubble" : "bg-white text-dark receiver-bubble")" style="max-width: 75%;">
+                                    @msg.Content
+                                    <div class="text-end mt-1 small opacity-50" style="font-size: 0.7rem;">@msg.Timestamp.ToString("t")</div>
+                                </div>
+
+                                @if (isMine)
+                                {
+                                    @if (!string.IsNullOrEmpty(ViewBag.CurrentUserAvatar as string))
+                                    {
+                                        <img src="@ViewBag.CurrentUserAvatar" class="rounded-circle shadow-sm @(isRTL ? "me-2" : "ms-2")" style="width: 35px; height: 35px; object-fit: cover; align-self: flex-end;" alt="My Avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold @(isRTL ? "me-2" : "ms-2")" style="width: 35px; height: 35px; font-size: 0.9rem; flex-shrink: 0; align-self: flex-end;">
+                                            <i class="bi bi-person"></i>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                <!-- Input -->
+                <div class="p-3 border-top bg-white">
+                    <div class="input-group">
+                        <input type="text" id="messageInput" class="form-control rounded-pill-start px-4 border-primary" placeholder="اكتب رسالتك هنا...">
+                        <button id="sendButton" class="btn btn-primary rounded-pill-end px-4">
+                            <i class="bi bi-send-fill @(isRTL ? "ms-2" : "me-2")"></i> إرسال
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Sidebar: Conversations -->
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card rounded-4 h-100 d-flex flex-column overflow-hidden">
+                <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0">المحادثات</h6>
+                    <span class="badge bg-soft-primary text-primary rounded-pill px-2">@((ViewBag.Conversations as IEnumerable<dynamic>)?.Count() ?? 0)</span>
+                </div>
+                
+                <div class="flex-grow-1 overflow-auto bg-white">
+                    <div class="list-group list-group-flush">
+                        @foreach (var conv in ViewBag.Conversations as IEnumerable<PharmacySystem.Web.Controllers.ConversationDto>)
+                        {
+                            var isActive = conv.UserId == receiverId;
+                            <a asp-action="Index" asp-route-receiverId="@conv.UserId" data-user-id="@conv.UserId"
+                               class="list-group-item list-group-item-action p-3 border-0 @(isActive ? "bg-soft-primary border-start border-primary border-4" : "")">
+                                <div class="d-flex align-items-center">
+                                    @if (!string.IsNullOrEmpty(conv.ProfilePicture))
+                                    {
+                                        <img src="@conv.ProfilePicture" class="rounded-circle shadow-sm @(isRTL ? "ms-3" : "me-3")" style="width: 40px; height: 40px; object-fit: cover;" alt="Avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold @(isRTL ? "ms-3" : "me-3")" style="width: 40px; height: 40px; font-size: 0.9rem; flex-shrink: 0;">
+                                            @{
+                                                var cn = conv.UserName;
+                                                var cInitials = string.IsNullOrEmpty(cn) ? "" : cn.Length >= 2 ? cn.Substring(0, 2) : cn;
+                                            }
+                                            @cInitials
+                                        </div>
+                                    }
+                                    <div class="flex-grow-1 overflow-hidden">
+                                        <div class="d-flex justify-content-between">
+                                            <span class="@(conv.UnreadCount > 0 ? "fw-bold" : "fw-normal") small text-truncate">@conv.UserName</span>
+                                            <div class="d-flex align-items-center gap-1">
+                                                @if (conv.UnreadCount > 0)
+                                                {
+                                                    <span class="badge bg-danger rounded-pill" style="font-size:0.6rem;">@conv.UnreadCount</span>
+                                                }
+                                                <span class="text-muted" style="font-size: 0.65rem;">@conv.LastSentAt.ToString("HH:mm")</span>
+                                            </div>
+                                        </div>
+                                        <div class="small @(conv.UnreadCount > 0 ? "fw-semibold text-dark" : "text-muted") text-truncate">@conv.LastMessage</div>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                        @if (!((ViewBag.Conversations as IEnumerable<dynamic>)?.Any() ?? false))
+                        {
+                            <div class="p-4 text-center text-muted">
+                                <i class="bi bi-chat-left-text opacity-25 d-block fs-1 mb-2"></i>
+                                <small>لا توجد محادثات سابقة</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="p-3 border-top bg-light small">
+                    <div class="alert alert-info py-2 px-3 border-0 rounded-3 mb-0" style="font-size: 0.75rem;">
+                        <i class="bi bi-info-circle-fill me-1 ms-1"></i> جميع الرسائل مشفرة وآمنة
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="currentUserId" value="@currentUserId" />
+<input type="hidden" id="currentUserAvatarUrl" value="@ViewBag.CurrentUserAvatar" />
+<input type="hidden" id="receiverId" value="@receiverId" />
+<input type="hidden" id="receiverAvatarUrl" value="@ViewBag.ReceiverAvatar" />
+<input type="hidden" id="receiverInitials" value="@(string.IsNullOrEmpty(ViewBag.ReceiverName as string) ? "" : ((string)ViewBag.ReceiverName).Length >= 2 ? ((string)ViewBag.ReceiverName).Substring(0,2) : ViewBag.ReceiverName)" />
+<input type="hidden" id="isRTL" value="@(isRTL ? "true" : "false")" />
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .build();
+
+        const currentUserId = document.getElementById("currentUserId").value;
+        const receiverId = document.getElementById("receiverId").value;
+        const messagesList = document.getElementById("messagesList");
+
+        if (receiverId) {
+            connection.on("ReceiveMessage", function (senderId, content, timestamp) {
+                const isMine = senderId === currentUserId;
+                const partnerId = isMine ? receiverId : senderId;
+                const isActiveConversation = partnerId === receiverId;
+
+                const isRTL = document.getElementById("isRTL").value === "true";
+                if (isActiveConversation) {
+                    const msgDiv = document.createElement("div");
+                    msgDiv.className = `d-flex mb-3 ${isMine ? 'justify-content-end' : 'justify-content-start'}`;
+
+                    let avatarHtml = '';
+                    if (!isMine) {
+                        const recAvatar = document.getElementById("receiverAvatarUrl").value;
+                        const recInit = document.getElementById("receiverInitials").value;
+                        const rtlClass = isRTL ? 'ms-2' : 'me-2';
+                        
+                        if (recAvatar) {
+                            avatarHtml = `<img src="${recAvatar}" class="rounded-circle shadow-sm ${rtlClass}" style="width: 35px; height: 35px; object-fit: cover; align-self: flex-end;" alt="Avatar" />`;
+                        } else {
+                            avatarHtml = `<div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold ${rtlClass}" style="width: 35px; height: 35px; font-size: 0.9rem; flex-shrink: 0; align-self: flex-end;">${recInit}</div>`;
+                        }
+                    }
+
+                    let myAvatarHtml = '';
+                    if (isMine) {
+                        const myAvatar = document.getElementById("currentUserAvatarUrl").value;
+                        const rtlClass = isRTL ? 'me-2' : 'ms-2';
+                        
+                        if (myAvatar) {
+                            myAvatarHtml = `<img src="${myAvatar}" class="rounded-circle shadow-sm ${rtlClass}" style="width: 35px; height: 35px; object-fit: cover; align-self: flex-end;" alt="My Avatar" />`;
+                        } else {
+                            myAvatarHtml = `<div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold ${rtlClass}" style="width: 35px; height: 35px; font-size: 0.9rem; flex-shrink: 0; align-self: flex-end;"><i class="bi bi-person"></i></div>`;
+                        }
+                    }
+
+                    msgDiv.innerHTML = avatarHtml + `
+                        <div class="message-bubble p-3 rounded-4 shadow-sm ${isMine ? 'bg-primary text-white sender-bubble' : 'bg-white text-dark receiver-bubble'}" style="max-width: 75%;">
+                            ${content}
+                            <div class="text-end mt-1 small opacity-50" style="font-size: 0.7rem;">${timestamp}</div>
+                        </div>
+                    ` + myAvatarHtml;
+                    messagesList.appendChild(msgDiv);
+                    messagesList.scrollTop = messagesList.scrollHeight;
+                }
+
+                updateConversationList(partnerId, content, timestamp, !isMine);
+            });
+
+            connection.start().catch(err => console.error(err.toString()));
+
+            document.getElementById("sendButton").addEventListener("click", function (event) {
+                const messageInput = document.getElementById("messageInput");
+                const content = messageInput.value;
+                if (!content) return;
+
+                connection.invoke("SendMessage", receiverId, content).catch(err => console.error(err.toString()));
+                messageInput.value = "";
+                event.preventDefault();
+            });
+
+            document.getElementById("messageInput").addEventListener("keypress", function (event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    document.getElementById("sendButton").click();
+                }
+            });
+
+            // Auto-scroll
+            if(messagesList) messagesList.scrollTop = messagesList.scrollHeight;
+        }
+
+        function updateConversationList(userId, lastMessage, timestamp, incrementUnread) {
+            const list = document.querySelector('.list-group');
+            if (!list) return;
+
+            const item = list.querySelector(`[data-user-id='${userId}']`);
+            if (!item) return;
+
+            const badge = item.querySelector('.badge');
+            if (badge) {
+                const unreadCount = parseInt(badge.innerText || '0');
+                if (incrementUnread) {
+                    badge.innerText = unreadCount + 1;
+                    badge.classList.remove('bg-secondary');
+                    badge.classList.add('bg-danger');
+                }
+            }
+
+            const preview = item.querySelector('.text-truncate:last-child');
+            if (preview) {
+                preview.innerText = lastMessage;
+            }
+
+            const time = item.querySelector('.text-muted[style]');
+            if (time) {
+                time.innerText = timestamp;
+            }
+
+            list.prepend(item);
+        }
+    </script>
+}
+
+<style>
+    .message-bubble { position: relative; word-wrap: break-word; }
+    .sender-bubble { border-bottom-right-radius: 4px !important; }
+    .receiver-bubble { border-bottom-left-radius: 4px !important; }
+    .rounded-pill-start { border-top-left-radius: 50px !important; border-bottom-left-radius: 50px !important; }
+    .rounded-pill-end { border-top-right-radius: 50px !important; border-bottom-right-radius: 50px !important; }
+</style>
+
+
+

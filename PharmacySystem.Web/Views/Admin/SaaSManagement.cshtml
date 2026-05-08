@@ -1,0 +1,220 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    ViewData["Title"] = "إدارة الاشتراكات والمدفوعات";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0"><i class="bi bi-card-checklist text-primary me-2"></i> @ViewData["Title"]</h2>
+    </div>
+
+    <div class="glass-card shadow-sm rounded-4 overflow-hidden">
+        <ul class="nav nav-tabs nav-fill bg-light border-bottom-0" id="saasTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active py-3 fw-bold" id="subs-tab" data-bs-toggle="tab" data-bs-target="#subs" type="button" role="tab">
+                    <i class="bi bi-list-check me-2"></i> الاشتراكات النشطة
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link py-3 fw-bold position-relative" id="renewals-tab" data-bs-toggle="tab" data-bs-target="#renewals" type="button" role="tab">
+                    <i class="bi bi-arrow-repeat me-2"></i> طلبات التجديد
+                    @{
+                        var unreadRenewals = ((List<dynamic>)ViewBag.Renewals).Count(r => !r.IsRead && r.Status == "Pending");
+                    }
+                    @if (unreadRenewals > 0)
+                    {
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="renewal-count-badge">
+                            @unreadRenewals
+                        </span>
+                    }
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link py-3 fw-bold" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments" type="button" role="tab">
+                    <i class="bi bi-cash-stack me-2"></i> سجل المدفوعات
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link py-3 fw-bold" id="plans-tab" data-bs-toggle="tab" data-bs-target="#plans" type="button" role="tab">
+                    <i class="bi bi-box-seam me-2"></i> خطط الاشتراك
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content p-4 bg-white" id="saasTabsContent">
+            <!-- Subscriptions Tab -->
+            <div class="tab-pane fade show active" id="subs" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>اسم المنشأة</th>
+                                <th>الخطة</th>
+                                <th>تاريخ الانتهاء</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ViewBag.Subscriptions)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@item.EntityName</td>
+                                    <td>@item.PlanNameAr</td>
+                                    <td>@item.EndDate.ToString("yyyy/MM/dd")</td>
+                                    <td>
+                                        <span class="badge @(item.Status == "Active" ? "bg-success" : "bg-warning") rounded-pill">@(item.Status == "Active" ? "نشط" : "منتهي")</span>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Settings" asp-action="EditSubscriptionPlan" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-pill">تعديل</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Renewals Tab -->
+            <div class="tab-pane fade" id="renewals" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>اسم المنشأة</th>
+                                <th>الخطة المطلوبة</th>
+                                <th>تاريخ الطلب</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ViewBag.Renewals)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@item.EntityName</td>
+                                    <td>@item.PlanNameAr</td>
+                                    <td>@item.RequestedAt.ToString("yyyy/MM/dd HH:mm")</td>
+                                    <td>
+                                        <span class="badge @(item.Status == "Pending" ? "bg-info" : (item.Status == "Approved" ? "bg-success" : "bg-danger")) rounded-pill">
+                                            @(item.Status == "Pending" ? "قيد المراجعة" : (item.Status == "Approved" ? "مقبول" : "مرفوض"))
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (item.Status == "Pending")
+                                        {
+                                            <div class="btn-group">
+                                                <form asp-action="ApproveRenewal" method="post" style="display:inline;">
+                                                    <input type="hidden" name="requestId" value="@item.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-success rounded-pill me-1">قبول</button>
+                                                </form>
+                                                <button type="button" class="btn btn-sm btn-danger rounded-pill" data-bs-toggle="modal" data-bs-target="#rejectModal@item.Id">رفض</button>
+                                            </div>
+                                        }
+                                        @if (!item.IsRead)
+                                        {
+                                            <span class="badge bg-warning text-dark ms-2 unread-dot" data-id="@item.Id">جديد</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payments Tab -->
+            <div class="tab-pane fade" id="payments" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>رقم الدفعة</th>
+                                <th>اسم المنشأة</th>
+                                <th>المبلغ</th>
+                                <th>التاريخ</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ViewBag.Payments)
+                            {
+                                <tr>
+                                    <td>#@item.Id</td>
+                                    <td class="fw-bold">@item.EntityName</td>
+                                    <td class="text-success fw-bold">@item.Amount.ToString("C0")</td>
+                                    <td>@item.PaymentDate.ToString("yyyy/MM/dd")</td>
+                                    <td>
+                                        <span class="badge bg-success rounded-pill">مكتمل</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Plans Tab -->
+            <div class="tab-pane fade" id="plans" role="tabpanel">
+                <div class="d-flex justify-content-end mb-3">
+                    <a asp-action="CreatePlan" class="btn btn-primary rounded-pill"><i class="bi bi-plus-lg me-1"></i> إضافة خطة جديدة</a>
+                </div>
+                <div class="row g-4">
+                    @foreach (var plan in ViewBag.Plans)
+                    {
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4">
+                                <div class="mb-3">
+                                    <i class="bi @(plan.PlanType == "Pharmacy" ? "bi-hospital" : "bi-building") fs-1 text-primary"></i>
+                                </div>
+                                <h4 class="fw-bold">@plan.PlanNameAr</h4>
+                                <h2 class="text-primary fw-bold my-3">@plan.MonthlyPrice.ToString("N0") ريال / شهر</h2>
+                                <p class="text-muted small">@(isRTL && !string.IsNullOrEmpty(plan.DescriptionAr) ? plan.DescriptionAr : plan.DescriptionAr)</p>
+                                <div class="mt-auto">
+                                    <a asp-action="EditPlan" asp-route-id="@plan.Id" class="btn btn-outline-primary rounded-pill w-100">تعديل الخطة</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .nav-tabs .nav-link { 
+            border: none; 
+            color: #6c757d; 
+            border-bottom: 3px solid transparent; 
+        }
+        .nav-tabs .nav-link.active { 
+            color: var(--primary-color); 
+            background: none; 
+            border-bottom-color: var(--primary-color); 
+        }
+        .bg-soft-primary { background-color: rgba(78, 115, 223, 0.1); }
+    </style>
+    
+    <script>
+        $(document).ready(function() {
+            // Mark Renewals as Read when tab is clicked
+            $('#renewals-tab').on('shown.bs.tab', function () {
+                $('.unread-dot').each(function() {
+                    const id = $(this).data('id');
+                    $.post('/Admin/MarkRenewalAsRead', { id: id, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() });
+                    $(this).fadeOut();
+                });
+                $('#renewal-count-badge').fadeOut();
+            });
+        });
+    </script>
+}
+
+
+
+
+

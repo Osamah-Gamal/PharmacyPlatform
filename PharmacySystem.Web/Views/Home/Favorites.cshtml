@@ -1,0 +1,221 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.UserFavorite>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    ViewData["Title"] = "حقيبة المفضلة";
+    var pharmacies = ViewBag.Pharmacies as List<PharmacySystem.Domain.Entities.Pharmacy> ?? new List<PharmacySystem.Domain.Entities.Pharmacy>();
+    var companies = ViewBag.Companies as List<PharmacySystem.Domain.Entities.Company> ?? new List<PharmacySystem.Domain.Entities.Company>();
+    var drugs = ViewBag.Drugs as List<PharmacySystem.Domain.Entities.Drug> ?? new List<PharmacySystem.Domain.Entities.Drug>();
+    
+    var favPharms = Model.Where(f => f.EntityType == PharmacySystem.Domain.Enums.EntityType.Pharmacy && pharmacies.Any(p => p.Id == f.EntityId)).ToList();
+    var favComps = Model.Where(f => f.EntityType == PharmacySystem.Domain.Enums.EntityType.Company && companies.Any(c => c.Id == f.EntityId)).ToList();
+    var favDrugs = Model.Where(f => f.EntityType == PharmacySystem.Domain.Enums.EntityType.Drug && drugs.Any(d => d.Id == f.EntityId)).ToList();
+    var totalValidCount = favPharms.Count + favComps.Count + favDrugs.Count;
+}
+
+<script>
+    window.isAuthenticated = @(User.Identity != null && User.Identity.IsAuthenticated ? "true" : "false");
+</script>
+<div class="container py-4">
+    <div class="mb-5 d-flex justify-content-between align-items-end @(isRTL ? "flex-row-reverse" : "")">
+        <div>
+            <h1 class="fw-bold mb-1">
+                <i class="bi bi-heart-fill text-danger me-2"></i> حقيبة المفضلة
+            </h1>
+            <p class="text-muted mb-0">جميع المحتويات التي قمت بحفظها للوصول السريع</p>
+        </div>
+        <div class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill border border-danger"><span id="totalFavCount">@totalValidCount</span> عنصر مفضل</div>
+    </div>
+
+    <div class="row g-4">
+    <!-- Section 1: Drugs -->
+    <div class="col-md-4 mb-5">
+        <h4 class="fw-bold mb-4 d-flex align-items-center @(isRTL ? "flex-row-reverse" : "")">
+            <i class="bi bi-capsule text-primary fs-3 @(isRTL ? "ms-3" : "me-3")"></i> الأدوية المفضلة
+            <span class="ms-auto badge bg-primary rounded-pill" style="font-size: 0.8rem;">@favDrugs.Count</span>
+        </h4>
+        <div class="d-flex flex-column gap-3">
+            @if (!favDrugs.Any()) {
+                <div class="col-12"><div class="alert alert-light border-0 shadow-sm text-center py-4 text-muted">لا توجد أدوية في المفضلة</div></div>
+            } else {
+                @foreach (var fav in favDrugs) {
+                    var drug = drugs.FirstOrDefault(d => d.Id == fav.EntityId);
+                    if (drug != null) {
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden shadow-hover scale-hover transition-all" id="favCard-@((int)fav.EntityType)-@fav.EntityId">
+                            <div class="card-body p-4 text-center">
+                                <div class="position-absolute top-0 end-0 m-2">
+                                    <button class="btn btn-sm btn-light rounded-circle text-danger shadow-sm" onclick="removeFavoriteCard(@((int)fav.EntityType), @fav.EntityId, this)">
+                                        <i class="bi bi-heart-fill"></i>
+                                    </button>
+                                </div>
+                                @if (!string.IsNullOrEmpty(drug.MainImage)) {
+                                    <img src="@drug.MainImage" class="rounded-circle shadow-sm mb-3" style="width: 70px; height: 70px; object-fit: cover;">
+                                } else {
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                                        <i class="bi bi-capsule fs-2"></i>
+                                    </div>
+                                }
+                                <h6 class="fw-bold mb-1 text-truncate">@drug.TradeNameAr</h6>
+                                <p class="text-muted small mb-0">@drug.TradeNameAr</p>
+                                <div class="mt-3">
+                                    <span class="badge bg-light text-primary rounded-pill px-3">@drug.Price.ToString("N0") ريال</span>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-top p-2 text-center">
+                                <a asp-controller="Drug" asp-action="Details" asp-route-id="@drug.Id" class="btn btn-sm btn-link text-decoration-none fw-bold">عرض التفاصيل</a>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Section 2: Pharmacies -->
+    <div class="col-md-4 mb-5">
+        <h4 class="fw-bold mb-4 d-flex align-items-center @(isRTL ? "flex-row-reverse" : "")">
+            <i class="bi bi-hospital text-success fs-3 @(isRTL ? "ms-3" : "me-3")"></i> الصيدليات المفضلة
+            <span class="ms-auto badge bg-success rounded-pill" style="font-size: 0.8rem;">@favPharms.Count</span>
+        </h4>
+        <div class="d-flex flex-column gap-3">
+            @if (!favPharms.Any()) {
+                <div class="col-12"><div class="alert alert-light border-0 shadow-sm text-center py-4 text-muted">لا توجد صيدليات في المفضلة</div></div>
+            } else {
+                @foreach (var fav in favPharms) {
+                    var pharmacy = pharmacies.FirstOrDefault(p => p.Id == fav.EntityId);
+                    if (pharmacy != null) {
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden shadow-hover transition-all" id="favCard-@((int)fav.EntityType)-@fav.EntityId">
+                            <div class="card-body p-4 d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    @if (!string.IsNullOrEmpty(pharmacy.Logo)) {
+                                        <img src="@pharmacy.Logo" class="rounded-3 shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
+                                    } else {
+                                        <div class="bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                            <i class="bi bi-hospital fs-3"></i>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="@(isRTL ? "me-3" : "ms-3") flex-grow-1">
+                                    <h6 class="fw-bold mb-1">@pharmacy.PharmacyNameAr</h6>
+                                    <p class="text-muted small mb-0"><i class="bi bi-geo-alt me-1"></i> @pharmacy.CityAr, @pharmacy.District</p>
+                                </div>
+                                <div class="ms-auto d-flex flex-column gap-2">
+                                    <button class="btn btn-sm btn-light rounded-circle text-danger shadow-sm" onclick="removeFavoriteCard(@((int)fav.EntityType), @fav.EntityId, this)">
+                                        <i class="bi bi-heart-fill"></i>
+                                    </button>
+                                    <a asp-controller="Pharmacy" asp-action="Details" asp-route-id="@pharmacy.Id" class="btn btn-sm btn-outline-success rounded-circle shadow-sm">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Section 3: Companies -->
+    <div class="col-md-4 mb-5">
+        <h4 class="fw-bold mb-4 d-flex align-items-center @(isRTL ? "flex-row-reverse" : "")">
+            <i class="bi bi-building text-info fs-3 @(isRTL ? "ms-3" : "me-3")"></i> الشركات المصنعة المفضلة
+            <span class="ms-auto badge bg-info rounded-pill" style="font-size: 0.8rem;">@favComps.Count</span>
+        </h4>
+        <div class="d-flex flex-column gap-3">
+            @if (!favComps.Any()) {
+                <div class="col-12"><div class="alert alert-light border-0 shadow-sm text-center py-4 text-muted">لا توجد شركات في المفضلة</div></div>
+            } else {
+                @foreach (var fav in favComps) {
+                    var company = companies.FirstOrDefault(c => c.Id == fav.EntityId);
+                    if (company != null) {
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden shadow-hover transition-all" id="favCard-@((int)fav.EntityType)-@fav.EntityId">
+                            <div class="card-body p-4 d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    @if (!string.IsNullOrEmpty(company.Logo)) {
+                                        <img src="@company.Logo" class="rounded-3 shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
+                                    } else {
+                                        <div class="bg-info bg-opacity-10 text-info rounded-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                            <i class="bi bi-building fs-3"></i>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="@(isRTL ? "me-3" : "ms-3") flex-grow-1">
+                                    <h6 class="fw-bold mb-1">@company.CompanyNameAr</h6>
+                                    <p class="text-muted small mb-0"><i class="bi bi-globe-americas me-1"></i> @company.CountryAr</p>
+                                </div>
+                                <div class="ms-auto d-flex flex-column gap-2">
+                                    <button class="btn btn-sm btn-light rounded-circle text-danger shadow-sm" onclick="removeFavoriteCard(@((int)fav.EntityType), @fav.EntityId, this)">
+                                        <i class="bi bi-heart-fill"></i>
+                                    </button>
+                                    <a asp-controller="Company" asp-action="Details" asp-route-id="@company.Id" class="btn btn-sm btn-outline-info rounded-circle shadow-sm">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function removeFavoriteCard(entityType, entityId, btn) {
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+            const req = { entityType: entityType, entityId: entityId };
+            
+            fetch('/api/Interactive/favorite', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(req)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.isFavorite) {
+                    const card = document.getElementById(`favCard-${entityType}-${entityId}`);
+                    if(card) {
+                        const col = card.closest('.col-md-4');
+                        if (col) {
+                            const badge = col.querySelector('h4 .badge');
+                            if (badge) {
+                                let count = parseInt(badge.innerText);
+                                if (!isNaN(count) && count > 0) {
+                                    badge.innerText = count - 1;
+                                }
+                            }
+                        }
+                        
+                        const totalBadge = document.getElementById('totalFavCount');
+                        if (totalBadge) {
+                            let totCount = parseInt(totalBadge.innerText);
+                            if (!isNaN(totCount) && totCount > 0) {
+                                totalBadge.innerText = totCount - 1;
+                            }
+                        }
+                        
+                        card.style.transition = 'all 0.3s ease';
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.8)';
+                        setTimeout(() => card.remove(), 300);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                btn.innerHTML = '<i class="bi bi-heart-fill"></i>';
+            });
+        }
+    </script>
+    <style>
+        .shadow-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important; }
+        .scale-hover:hover { transform: scale(1.02); }
+    </style>
+}
+
+
+
+
+

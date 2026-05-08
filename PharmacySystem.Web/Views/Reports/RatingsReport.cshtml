@@ -1,0 +1,125 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.UserRating>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    ViewData["Title"] = "تقرير التقييمات والتعليقات";
+    
+    var usersMap = ViewBag.UsersMap as Dictionary<string, string> ?? new Dictionary<string, string>();
+    var drugsMap = ViewBag.DrugsMap as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var pharmaciesMap = ViewBag.PharmaciesMap as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var companiesMap = ViewBag.CompaniesMap as Dictionary<int, string> ?? new Dictionary<int, string>();
+}
+
+<div class="container py-4">
+    <div class="mb-4 @(isRTL ? "text-end" : "text-start")">
+        <h1 class="fw-bold mb-1">
+            <i class="bi bi-star-half text-warning me-2"></i> تقرير التقييمات والتعليقات
+        </h1>
+        <p class="text-muted">مراجعة شاملة لجميع التقييمات والآراء الواردة من المستخدمين حول الأدوية والصيدليات والشركات.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="py-3 px-4 border-bottom-0">المستخدم</th>
+                            <th class="py-3 px-4 border-bottom-0">نوع التقييم</th>
+                            <th class="py-3 px-4 border-bottom-0">المنتج / الجهة</th>
+                            <th class="py-3 px-4 border-bottom-0">التقييم</th>
+                            <th class="py-3 px-4 border-bottom-0">التعليق</th>
+                            <th class="py-3 px-4 border-bottom-0">التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="border-top-0">
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-chat-square-text opacity-25 d-block fs-1 mb-2"></i>
+                                    لا توجد تقييمات مسجلة حتى الآن
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var rating in Model)
+                        {
+                            string entityName = "--";
+                            string icon = "";
+                            string badgeClass = "";
+                            string typeLabel = "";
+
+                            if (rating.EntityType == PharmacySystem.Domain.Enums.EntityType.Pharmacy)
+                            {
+                                entityName = pharmaciesMap.ContainsKey(rating.EntityId) ? pharmaciesMap[rating.EntityId] : "مجهول";
+                                icon = "bi-hospital";
+                                badgeClass = "bg-primary";
+                                typeLabel = "صيدلية";
+                            }
+                            else if (rating.EntityType == PharmacySystem.Domain.Enums.EntityType.Company)
+                            {
+                                entityName = companiesMap.ContainsKey(rating.EntityId) ? companiesMap[rating.EntityId] : "مجهول";
+                                icon = "bi-building";
+                                badgeClass = "bg-info text-dark";
+                                typeLabel = "شركة طبية";
+                            }
+                            else if (rating.EntityType == PharmacySystem.Domain.Enums.EntityType.Drug)
+                            {
+                                entityName = drugsMap.ContainsKey(rating.EntityId) ? drugsMap[rating.EntityId] : "مجهول";
+                                icon = "bi-capsule";
+                                badgeClass = "bg-success";
+                                typeLabel = "دواء";
+                            }
+
+                            string userName = usersMap.ContainsKey(rating.UserId) ? usersMap[rating.UserId] : "مستخدم محذوف";
+
+                            <tr class="border-bottom">
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle d-flex align-items-center justify-content-center me-2 ms-2" style="width: 32px; height: 32px;">
+                                            <i class="bi bi-person"></i>
+                                        </div>
+                                        <span class="fw-medium">@userName</span>
+                                    </div>
+                                </td>
+                                <td class="px-4">
+                                    <span class="badge @badgeClass bg-opacity-10 text-dark rounded-pill border">
+                                        <i class="bi @icon me-1"></i> @typeLabel
+                                    </span>
+                                </td>
+                                <td class="px-4 fw-bold">@entityName</td>
+                                <td class="px-4">
+                                    <div class="text-warning">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="bi bi-@(i <= rating.Score ? "star-fill" : "star")"></i>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="px-4 text-break" style="max-width: 300px;">
+                                    @if(string.IsNullOrEmpty(rating.Comment))
+                                    {
+                                        <span class="text-muted small fst-italic">لا يوجد تعليق</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="small">@rating.Comment</span>
+                                    }
+                                </td>
+                                <td class="px-4 text-muted small">
+                                    <div dir="ltr" class="text-end text-nowrap">
+                                        @rating.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

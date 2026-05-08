@@ -1,0 +1,103 @@
+/* 
+    Pharmacy System - Global Styling Fixes
+    Resolving: Page Drop, Scrollbar Overlap, and Premium Aesthetics
+*/
+
+:root { 
+    --sidebar-width: 280px; 
+    --primary-color: #4e73df; 
+    --secondary-color: #f8f9fc;
+    --dark-bg: #1a1c23; 
+    --glass-bg: rgba(255, 255, 255, 0.85);
+}
+
+body { 
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--secondary-color);
+    overflow-x: hidden; /* Prevent horizontal scroll overlap */
+}
+
+/* Sidebar & Content Layout */
+#sidebar { 
+    width: var(--sidebar-width); 
+    height: 100vh; 
+    position: fixed; 
+    top: 0;
+    z-index: 1050;
+    overflow-y: auto;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[dir="rtl"] #sidebar { right: 0; }
+[dir="ltr"] #sidebar { left: 0; }
+
+#content { 
+    transition: margin 0.3s ease; 
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+[dir="rtl"] #content { margin-right: var(--sidebar-width); }
+[dir="ltr"] #content { margin-left: var(--sidebar-width); }
+
+/* Responsive adjustments to prevent page drop */
+@media (max-width: 992px) {
+    [dir="rtl"] #content { margin-right: 0; }
+    [dir="ltr"] #content { margin-left: 0; }
+    #sidebar { transform: translateX(var(--sidebar-width)); }
+    [dir="rtl"] #sidebar { transform: translateX(calc(-1 * var(--sidebar-width))); }
+    #sidebar.active { transform: translateX(0) !important; }
+}
+
+/* Fixed Navbar to prevent Page Drop */
+.navbar-top { 
+    background: var(--glass-bg); 
+    backdrop-filter: blur(12px); 
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    margin-bottom: 0; /* Removing excessive margin that caused page drop */
+    padding: 0.75rem 1.5rem !important;
+}
+
+/* Main inner container fix - ensure content is below sticky navbar */
+.container, .container-fluid {
+    padding-top: 2rem !important;
+    padding-bottom: 3rem !important;
+}
+
+/* Scrollbar Customization - Premium look and prevent overlap */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { 
+    background: rgba(0,0,0,0.1); 
+    border-radius: 10px; 
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--primary-color); }
+
+/* Utility Classes */
+.rounded-4 { border-radius: 1.25rem !important; }
+.shadow-sm-hover:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.08) !important; scale: 1.05; }
+.transition-all { transition: all 0.25s ease-in-out; }
+.hover-opacity:hover { opacity: 0.8; }
+
+/* Dashboard Cards */
+.glass-card { 
+    background: white; 
+    border: 1px solid rgba(0,0,0,0.05); 
+    box-shadow: 0 4px 20px rgba(0,0,0,0.03); 
+    border-radius: 1.5rem; 
+}
+
+/* Form Styling */
+.form-control:focus {
+    box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.15);
+    border-color: var(--primary-color);
+}
+.rounded-pill { border-radius: 50rem !important; }

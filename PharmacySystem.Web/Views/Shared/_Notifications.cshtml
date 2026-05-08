@@ -1,0 +1,45 @@
+@if (TempData["SuccessMessage"] != null)
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'تم بنجاح',
+            text: '@TempData["SuccessMessage"]',
+            confirmButtonText: 'حسناً',
+            confirmButtonColor: '#0d6efd',
+            timer: 3000,
+            timerProgressBar: true
+        });
+    </script>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'خطأ',
+            text: '@TempData["ErrorMessage"]',
+            confirmButtonText: 'حسناً',
+            confirmButtonColor: '#dc3545',
+            timer: 5000,
+            timerProgressBar: true
+        });
+    </script>
+}
+
+@if (TempData["InfoMessage"] != null)
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            icon: 'info',
+            title: 'تنبيه',
+            text: '@TempData["InfoMessage"]',
+            confirmButtonText: 'حسناً',
+            confirmButtonColor: '#0dcaf0'
+        });
+    </script>
+}

@@ -1,0 +1,140 @@
+@model PharmacySystem.Domain.Entities.Company
+@{
+    ViewData["Title"] = "تعديل بيانات الشركة";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">إدارة بيانات الشركة</h1>
+        <p class="text-muted">تعديل وتحديث البيانات الرسمية لـ <span class="text-primary fw-bold">@Model.CompanyNameAr</span>.</p>
+    </div>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="card border-0 shadow-lg rounded-4 p-5 bg-white">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">البيانات الأساسية</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-12">
+                <label asp-for="CompanyNameAr" class="form-label fw-bold">اسم الشركة المعتمد</label>
+                <input asp-for="CompanyNameAr" class="form-control py-3 rounded-3" />
+                <span asp-validation-for="CompanyNameAr" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 mb-2 mt-4 border-top pt-4">
+                 <label class="form-label fw-bold text-primary">شعار الشركة (اللوجو)</label>
+                 <div class="d-flex align-items-center gap-4 mt-2">
+                     <div class="position-relative">
+                         <img src="@(string.IsNullOrEmpty(Model.Logo) ? "/img/default-company.png" : Model.Logo)" 
+                              alt="Company Logo" class="rounded-circle shadow-sm border" id="logoPreview" 
+                              style="width: 120px; height: 120px; object-fit: cover;" onerror="this.src='https://ui-avatars.com/api/?name=Company&background=1e3c72&color=fff&size=128'"/>
+                         <label for="logoFile" class="btn btn-sm btn-primary position-absolute bottom-0 end-0 rounded-circle shadow" 
+                                style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                             <i class="bi bi-camera"></i>
+                         </label>
+                         <input type="file" name="logoFile" id="logoFile" class="d-none" accept="image/*" onchange="previewLogo(this)" />
+                     </div>
+                     <div class="flex-grow-1">
+                         <h6 class="fw-bold mb-1 text-dark">تحديث شعار الشركة</h6>
+                         <p class="text-muted small mb-0">اختر شعاراً مناسباً لعرضه في لوحة الشركات والأدوية التابعة لها.</p>
+                         <small class="text-muted">الحد الأقصى لحجم الصورة: 5 ميجابايت.</small>
+                     </div>
+                 </div>
+             </div>
+
+            <div class="col-md-6">
+                <label asp-for="CommercialRegister" class="form-label fw-bold">السجل التجاري</label>
+                <input asp-for="CommercialRegister" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="TaxNumber" class="form-label fw-bold">الرقم الضريبي</label>
+                <input asp-for="TaxNumber" class="form-control py-3 rounded-3" />
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">معلومات التواصل والعنوان</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <label asp-for="CountryAr" class="form-label fw-bold">الدولة</label>
+                <input asp-for="CountryAr" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CityAr" class="form-label fw-bold">المدينة</label>
+                <input asp-for="CityAr" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AddressAr" class="form-label fw-bold">العنوان بالتفصيل</label>
+                <input asp-for="AddressAr" class="form-control py-3 rounded-3" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Email" class="form-label fw-bold">البريد الإلكتروني المعتمد</label>
+                <input asp-for="Email" class="form-control py-3 rounded-3" type="email" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Phone" class="form-label fw-bold">رقم الهاتف المعتمد</label>
+                <input asp-for="Phone" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Website" class="form-label fw-bold">رابط الموقع الإلكتروني</label>
+                <input asp-for="Website" class="form-control py-3 rounded-3" />
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">أوقات العمل</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <label asp-for="OpeningTime" class="form-label fw-bold">وقت الفتح</label>
+                <input asp-for="OpeningTime" type="time" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ClosingTime" class="form-label fw-bold">وقت الإغلاق</label>
+                <input asp-for="ClosingTime" type="time" class="form-control py-3 rounded-3" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="WorkingDays" class="form-label fw-bold">أيام العمل</label>
+                <input asp-for="WorkingDays" class="form-control py-3 rounded-3" placeholder="مثال: السبت - الخميس" />
+                <small class="text-muted">أدخل الأيام مفصولة بواصلة أو فواصل.</small>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">بيانات إضافية وصفية</h5>
+        <div class="row g-4">
+            <div class="col-12">
+                <label asp-for="DescriptionAr" class="form-label fw-bold">وصف الشركة (نبذة)</label>
+                <textarea asp-for="DescriptionAr" class="form-control rounded-3" rows="3"></textarea>
+            </div>
+            <div class="col-12">
+                <label asp-for="ContactInfo" class="form-label fw-bold">معلومات إضافية / سياسة التواصل</label>
+                <textarea asp-for="ContactInfo" class="form-control rounded-3" rows="2" placeholder="مثال: أوقات العمل، أرقام الطوارئ، الخ"></textarea>
+            </div>
+
+            <div class="col-12 pt-5 border-top mt-5">
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold shadow-sm">حفظ التعديلات</button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-dark btn-lg px-5 rounded-pill">إلغاء التعديلات</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function previewLogo(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('logoPreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
+
+
+
+
+

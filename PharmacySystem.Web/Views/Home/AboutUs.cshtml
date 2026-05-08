@@ -1,0 +1,71 @@
+@model PharmacySystem.Domain.Entities.SystemSettings
+@{
+    ViewData["Title"] = "من نحن";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<div class="container py-5">
+    <div class="row @(isRTL ? "flex-row-reverse text-end" : "text-start") align-items-center mb-5">
+        
+        <div class="col-lg-6 text-center">
+            @if (!string.IsNullOrEmpty(Model.LogoPath))
+            {
+                <img src="@Model.LogoPath" alt="Logo" class="img-fluid rounded-4 shadow-lg" style="max-height: 400px; width: 100%; object-fit: contain;" />
+            }
+            else
+            {
+                <div class="bg-primary bg-opacity-10 rounded-4 p-5 d-flex align-items-center justify-content-center mx-auto" style="height: 400px; width: 100%;">
+                    <i class="bi bi-shield-check-fill text-primary" style="font-size: 10rem;"></i>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-6">
+            <h1 class="display-4 fw-bold mb-4">من نحن</h1>
+            <div class="lead text-muted mb-4" style="white-space: pre-line;">
+                @if (!string.IsNullOrEmpty(Model.AboutUsTextAr))
+                {
+                    @Model.AboutUsTextAr
+                }
+                else
+                {
+                    <p>نحن منصة رائدة تهدف إلى ربط الصيدليات وشركات الأدوية بنظام موحد ذكي يسهل عملية البحث عن الأدوية وإدارة المخزون وتوفير الرعاية الصحية الأفضل للمجتمع.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 @(isRTL ? "flex-row-reverse" : "") mt-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 p-4 text-center">
+                <div class="bg-info bg-opacity-10 rounded-circle p-3 d-inline-flex mx-auto mb-3">
+                    <i class="bi bi-eye fs-2 text-info"></i>
+                </div>
+                <h4 class="fw-bold">رؤيتنا</h4>
+                <p class="text-muted">@(string.IsNullOrEmpty(Model.VisionAr) ? "أن نكون المنصة الرقمية الأولى في حلول الربط الدوائي والذكاء الاصطناعي في المنطقة." : Model.VisionAr)</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 p-4 text-center">
+                <div class="bg-success bg-opacity-10 rounded-circle p-3 d-inline-flex mx-auto mb-3">
+                    <i class="bi bi-bullseye fs-2 text-success"></i>
+                </div>
+                <h4 class="fw-bold">مهمتنا</h4>
+                <p class="text-muted">@(string.IsNullOrEmpty(Model.MissionAr) ? "تمكين الصيادلة والشركات من إدارة بياناتهم بكفاءة وتقديم الخدمات الطبية للمواطنين بسهولة." : Model.MissionAr)</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 p-4 text-center">
+                <div class="bg-warning bg-opacity-10 rounded-circle p-3 d-inline-flex mx-auto mb-3">
+                    <i class="bi bi-shield-lock fs-2 text-warning"></i>
+                </div>
+                <h4 class="fw-bold">قيمنا</h4>
+                <p class="text-muted">@(string.IsNullOrEmpty(Model.ValuesAr) ? "الخصوصية، الدقة، والابتكار المستمر في التكنولوجيا الطبية." : Model.ValuesAr)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

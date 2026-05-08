@@ -1,0 +1,115 @@
+@model PharmacySystem.Domain.Entities.Company
+@{
+    ViewData["Title"] = "Register Manufacturer";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+}
+<div class="container py-4" style="max-width: 800px;">
+    <div class="mb-4">
+        <h1 class="fw-bold">Manufacturer Registration</h1>
+        <p class="text-muted">Register a new pharmaceutical company or supplier into the enterprise network.</p>
+    </div>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="card border-0 shadow-lg rounded-4 p-5">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-4">
+            <div class="col-mg-12">
+                <label asp-for="CompanyNameAr" class="form-label fw-bold">Company NameAr</label>
+                <input asp-for="CompanyNameAr" class="form-control py-3 rounded-3" />
+                <span asp-validation-for="CompanyNameAr" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 mb-2">
+                 <label class="form-label fw-bold text-primary">Manufacturer Icon / Logo</label>
+                 <div class="d-flex align-items-center gap-4 mt-2">
+                     <div class="position-relative">
+                         <img src="https://ui-avatars.com/api/?name=Company&background=1e3c72&color=fff&size=128" 
+                              alt="Company Logo" class="rounded-circle shadow-sm border" id="logoPreview" 
+                              style="width: 100px; height: 100px; object-fit: cover;" />
+                         <label for="logoFile" class="btn btn-sm btn-primary position-absolute bottom-0 end-0 rounded-circle shadow" 
+                                style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                             <i class="bi bi-camera"></i>
+                         </label>
+                         <input type="file" name="logoFile" id="logoFile" class="d-none" accept="image/*" onchange="previewLogo(this)" />
+                     </div>
+                     <div class="flex-grow-1">
+                         <h6 class="fw-bold mb-1 text-dark">Corporate Logo</h6>
+                         <p class="text-muted small mb-0">Upload a professional logo for the manufacturer.</p>
+                     </div>
+                 </div>
+             </div>
+
+            <div class="col-md-6">
+                <label asp-for="CountryAr" class="form-label fw-bold">Country of Origin</label>
+                <input asp-for="CountryAr" class="form-control py-3 rounded-3" />
+                <span asp-validation-for="CountryAr" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CityAr" class="form-label fw-bold">Headquarters City</label>
+                <input asp-for="CityAr" class="form-control py-3 rounded-3" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="AddressAr" class="form-label fw-bold">Full Address</label>
+                <input asp-for="AddressAr" class="form-control py-3 rounded-3" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label fw-bold">Primary Email</label>
+                <input asp-for="Email" class="form-control py-3 rounded-3" type="email" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label fw-bold">Contact Phone</label>
+                <input asp-for="Phone" class="form-control py-3 rounded-3" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="DescriptionAr" class="form-label fw-bold">Company Profile Summary</label>
+                <textarea asp-for="DescriptionAr" class="form-control rounded-3" rows="3"></textarea>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="ShortDescription" class="form-label fw-bold">Short DescriptionAr (for SEO)</label>
+                <textarea asp-for="ShortDescription" class="form-control rounded-3" rows="2" placeholder="Brief DescriptionAr for search engines"></textarea>
+            </div>
+
+            <div class="col-12 pt-4">
+                <button type="submit" class="btn btn-primary btn-lg w-100 py-3 rounded-pill fw-bold shadow-sm">
+                    Complete Registration
+                </button>
+                <a asp-action="Index" class="btn btn-link w-100 text-muted mt-2">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+@section Scripts {
+    <script>
+        function previewLogo(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('logoPreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
+
+
+
+
+

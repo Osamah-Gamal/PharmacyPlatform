@@ -1,0 +1,129 @@
+@model PharmacySystem.Web.Models.RegisterViewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    ViewData["Title"] = "إنشاء حساب - نظام الصيدلية";
+}
+
+<div class="auth-container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="auth-card shadow-lg p-5 rounded-4 bg-white" style="max-width: 650px; width: 100%;">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-primary">إنشاء حساب جديد</h2>
+            <p class="text-muted">انضم إلينا لإدارة وتتبع الخدمات الدوائية</p>
+        </div>
+
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="All" class="alert alert-danger mb-3 small" style="@(ViewData.ModelState.IsValid ? "display:none" : "")"></div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-floating">
+                        <input asp-for="FullNameAr" class="form-control" placeholder="الاسم بالكامل (عربي)" required />
+                        <label asp-for="FullNameAr">الاسم الكامل (بالعربي)</label>
+                        <span asp-validation-for="FullNameAr" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="Email" class="form-control" placeholder="NameAr@example.com" required />
+                        <label asp-for="Email">البريد الإلكتروني</label>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="05xxxxxxxx" required />
+                        <label asp-for="PhoneNumber">رقم الهاتف</label>
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="NationalId" class="form-control" placeholder="رقم الهوية" required />
+                        <label asp-for="NationalId">رقم الهوية الوطنية</label>
+                        <span asp-validation-for="NationalId" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <select asp-for="Gender" class="form-select" required>
+                            <option value="">اختر الجنس</option>
+                            <option value="Male">ذكر</option>
+                            <option value="Female">أنثى</option>
+                        </select>
+                        <label asp-for="Gender">الجنس</label>
+                        <span asp-validation-for="Gender" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="BirthDate" class="form-control" type="date" required />
+                        <label asp-for="BirthDate">تاريخ الميلاد</label>
+                        <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="CountryAr" class="form-control" placeholder="الدولة" required />
+                        <label asp-for="CountryAr">الدولة</label>
+                        <span asp-validation-for="CountryAr" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="CityAr" class="form-control" placeholder="المدينة" required />
+                        <label asp-for="CityAr">المدينة</label>
+                        <span asp-validation-for="CityAr" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="AddressAr" class="form-control" placeholder="العنوان بالتفصيل" required />
+                        <label asp-for="AddressAr">العنوان بالتفصيل</label>
+                        <span asp-validation-for="AddressAr" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="Password" class="form-control" type="password" placeholder="كلمة المرور" required />
+                        <label asp-for="Password">كلمة المرور</label>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="تأكيد كلمة المرور" required />
+                        <label asp-for="ConfirmPassword">تأكيد كلمة المرور</label>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-3 mt-4 fw-bold rounded-pill transition-scale shadow-sm">
+                إنشاء الحساب
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <p class="text-muted mb-0">لديك حساب بالفعل؟ <a asp-action="Login" class="text-primary fw-bold text-decoration-none">سجل دخول</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-container { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); }
+    .auth-card { border: none; }
+    .transition-scale:hover { transform: scale(1.02); transition: 0.3s; }
+</style>
+
+
+

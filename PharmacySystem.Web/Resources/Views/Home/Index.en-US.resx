@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Home Portal" xml:space="preserve">
+    <value>Home Portal</value>
+  </data>
+  <data name="OPEN DATA PORTAL v4.0" xml:space="preserve">
+    <value>OPEN DATA PORTAL v4.0</value>
+  </data>
+  <data name="Modern Healthcare" xml:space="preserve">
+    <value>Modern Healthcare</value>
+  </data>
+  <data name="Redefined" xml:space="preserve">
+    <value>Redefined</value>
+  </data>
+  <data name="Find drugs, pharmacies, and manufacturers in the largest clinical network." xml:space="preserve">
+    <value>Find drugs, pharmacies, and manufacturers in the largest clinical network.</value>
+  </data>
+  <data name="Search for drugs, symptoms, or pharmacies..." xml:space="preserve">
+    <value>Search for drugs, symptoms, or pharmacies...</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Join Network" xml:space="preserve">
+    <value>Join Network</value>
+  </data>
+  <data name="Verified Pharmacy Nodes" xml:space="preserve">
+    <value>Verified Pharmacy Nodes</value>
+  </data>
+  <data name="Featured Clinical Research" xml:space="preserve">
+    <value>Featured Clinical Research</value>
+  </data>
+  <data name="Latest approved registrations in the network" xml:space="preserve">
+    <value>Latest approved registrations in the network</value>
+  </data>
+  <data name="View Full Catalog" xml:space="preserve">
+    <value>View Full Catalog</value>
+  </data>
+  <data name="In Stock" xml:space="preserve">
+    <value>In Stock</value>
+  </data>
+  <data name="Pharmacy Network" xml:space="preserve">
+    <value>Pharmacy Network</value>
+  </data>
+  <data name="Top Manufacturers" xml:space="preserve">
+    <value>Top Manufacturers</value>
+  </data>
+  <data name="Starting from" xml:space="preserve">
+    <value>Starting from</value>
+  </data>
+</root>

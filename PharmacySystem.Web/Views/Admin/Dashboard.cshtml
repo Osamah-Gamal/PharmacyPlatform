@@ -1,0 +1,131 @@
+@using PharmacySystem.Domain.Entities
+@{
+    ViewData["Title"] = "نظرة عامة على التحليلات";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-dark">لوحة التحكم الذكية </h2>
+            <p class="text-muted small">مراقبة دوائية فورية وتحليلات الموارد متعددة المستأجرين.</p>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row row-cols-1 row-cols-md-5 g-4 mb-4">
+        <div class="col">
+            <div class="glass-card p-4 shadow-sm border-0 h-100 border-start border-4 border-primary">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-bold text-primary mb-1">إجمالي الإيرادات</div>
+                        <h3 class="fw-bold mb-0">@ViewBag.TotalRevenue.ToString("N0") <span class="fs-6 fw-normal">SAR</span></h3>
+                    </div>
+                    <div class="fs-1 text-primary opacity-50"><i class="bi bi-cash-coin"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="glass-card p-4 shadow-sm border-0 h-100 border-start border-4 border-warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-bold text-warning mb-1">اشتراكات منتهية</div>
+                        <h3 class="fw-bold mb-0">@ViewBag.ExpiredSubscriptionsCount</h3>
+                    </div>
+                    <div class="fs-1 text-warning opacity-50"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="glass-card p-4 shadow-sm border-0 h-100 border-start border-4 border-info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-bold text-info mb-1">طلبات التجديد</div>
+                        <h3 class="fw-bold mb-0">@ViewBag.PendingRenewalsCount</h3>
+                    </div>
+                    <div class="fs-1 text-info opacity-50"><i class="bi bi-arrow-repeat"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="glass-card p-4 shadow-sm border-0 h-100 border-start border-4 border-info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-bold text-info mb-1">طلبات الاستضافة</div>
+                        <h3 class="fw-bold mb-0">@ViewBag.PendingRequestsCount</h3>
+                    </div>
+                    <div class="fs-1 text-info opacity-50"><i class="bi bi-server"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="glass-card p-4 shadow-sm border-0 h-100 border-start border-4 border-danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-bold text-danger mb-1">الأدوية المحظورة</div>
+                        <h3 class="fw-bold mb-0">@ViewBag.ForbiddenDrugsCount</h3>
+                    </div>
+                    <div class="fs-1 text-danger opacity-50"><i class="bi bi-shield-lock-fill"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100 shadow-sm text-center">
+                <h6 class="fw-bold mb-4">الاتجاهات العلاجية</h6>
+                <canvas id="categoryChart" height="300"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100 shadow-sm text-center">
+                <h6 class="fw-bold mb-4">الامتثال للذكاء الاصطناعي</h6>
+                <canvas id="complianceChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ctx1 = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(ViewBag.CategoryLabels ?? new string[] {"General"})),
+                datasets: [{
+                    label: 'Medicines',
+                    data: @Html.Raw(Json.Serialize(ViewBag.CategoryCounts ?? new int[] {0})),
+                    backgroundColor: 'rgba(78, 115, 223, 0.2)',
+                    borderColor: 'rgba(78, 115, 223, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        const ctx2 = document.getElementById('complianceChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['ممتثل', 'محظور'],
+                datasets: [{
+                    data: [@(ViewBag.TotalDrugs - ViewBag.ForbiddenDrugsCount), @ViewBag.ForbiddenDrugsCount],
+                    backgroundColor: ['#4e73df', '#e74a3b'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '70%'
+            }
+        });
+    </script>
+}
+

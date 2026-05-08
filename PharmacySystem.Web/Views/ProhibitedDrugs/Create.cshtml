@@ -1,0 +1,58 @@
+@model PharmacySystem.Domain.Entities.ProhibitedDrug
+@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    ViewData["Title"] = "إضافة مادة محظورة";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="mb-0 fw-bold">إضافة مادة إلى القائمة السوداء (AI)</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="NameAr" class="form-label fw-bold">اسم المادة / الدواء (EN)</label>
+                            <input asp-for="NameAr" class="form-control rounded-pill" placeholder="e.g. Tramadol" required />
+                            <span asp-validation-for="NameAr" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NameAr" class="form-label fw-bold">اسم المادة / الدواء (AR)</label>
+                            <input asp-for="NameAr" class="form-control rounded-pill" placeholder="مثلاً: ترامادول" />
+                            <span asp-validation-for="NameAr" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ScientificNameAr" class="form-label fw-bold">الاسم العلمي (اختياري)</label>
+                            <input asp-for="ScientificNameAr" class="form-control rounded-pill" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ReasonAr" class="form-label fw-bold">السبب باللغة العربية</label>
+                            <textarea asp-for="ReasonAr" class="form-control rounded-4" rows="3" placeholder="لماذا هذا الدواء محظور؟"></textarea>
+                        </div>
+
+                        <div class="form-check form-switch mb-4">
+                            <input class="form-check-input" type="checkbox" asp-for="IsGlobal" checked>
+                            <label class="form-check-label ms-2" asp-for="IsGlobal">حظر عالمي (شامل لجميع المصادر)</label>
+                        </div>
+
+                        <div class="d-flex gap-2 @(isRTL ? "flex-row-reverse" : "")">
+                            <button type="submit" class="btn btn-danger rounded-pill px-5">حفظ المادة</button>
+                            <a asp-action="Index" class="btn btn-light rounded-pill px-4">إلغاء</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

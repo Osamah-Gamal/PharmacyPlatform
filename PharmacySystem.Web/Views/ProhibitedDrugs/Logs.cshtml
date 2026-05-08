@@ -1,0 +1,82 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.ProhibitedDrugLog>
+@{
+    ViewData["Title"] = "سجل الكشف الذكي (AI)";
+    var isRTL = true; // Fixed to Arabic for this requirement
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold mb-1 text-danger">سجل المراقبة والتحليل (AI)</h1>
+            <p class="text-muted">تتبع عمليات الكشف التلقائي عن المواد المحظورة في النظام</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="bi bi-arrow-right me-2"></i> قائمة المحظورات
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="px-4 py-3">المادة المكتشفة</th>
+                            <th class="px-4 py-3">المنشأة</th>
+                            <th class="px-4 py-3">تاريخ الكشف</th>
+                            <th class="px-4 py-3">الإجراء</th>
+                            <th class="px-4 py-3 text-center">التفاصيل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var log in Model)
+                            {
+                                <tr class="align-middle">
+                                    <td class="px-4 py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-danger bg-opacity-10 text-danger rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                <i class="bi bi-shield-exclamation fs-5"></i>
+                                            </div>
+                                            <span class="fw-bold">@log.AttemptedDrugNameAr</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3 text-muted">
+                                        @if (log.PharmacyId.HasValue) {
+                                            <span class="badge bg-soft-primary text-primary px-2">صيدلية</span>
+                                        } else if (log.CompanyId.HasValue) {
+                                            <span class="badge bg-soft-info text-info px-2">شركة</span>
+                                        }
+                                        <span class="ms-1">@log.AttemptedByUserId</span>
+                                    </td>
+                                    <td class="px-4 py-3">@log.AttemptDate.ToString("g")</td>
+                                    <td class="px-4 py-3">
+                                        <span class="badge bg-danger rounded-pill px-3">@log.ActionTaken</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <button class="btn btn-sm btn-light rounded-pill px-3 text-danger border shadow-none" onclick="alert('سبب الحظر: @log.ReasonAr')">
+                                            <i class="bi bi-info-circle me-1"></i> فحص السبب
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="bi bi-shield-check fs-1 text-success opacity-25 mb-3 d-block"></i>
+                                    <p class="text-muted">لا توجد سجلات حظر حالياً، النظام يعمل بأمان كامل.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

@@ -1,0 +1,97 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    ViewData["Title"] = "لوحة تقارير النظام";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 @(isRTL ? "flex-row-reverse" : "")">
+        <div>
+            <h1 class="fw-bold mb-1">التقارير والتحليلات</h1>
+            <p class="text-muted">نظرة عامة على مقاييس النظام</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                    <i class="bi bi-hospital fs-1 text-primary mb-3"></i>
+                    <h3 class="fw-bold mb-1">@ViewBag.TotalPharmacies</h3>
+                    <p class="text-muted mb-0">إجمالي الصيدليات</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                    <i class="bi bi-building fs-1 text-info mb-3"></i>
+                    <h3 class="fw-bold mb-1">@ViewBag.TotalCompanies</h3>
+                    <p class="text-muted mb-0">إجمالي الشركات</p>
+                </div>
+            </div>
+        }
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <i class="bi bi-capsule fs-1 text-success mb-3"></i>
+                <h3 class="fw-bold mb-1">@ViewBag.TotalDrugs</h3>
+                <p class="text-muted mb-0">إجمالي كرتالوج الأدوية</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <i class="bi bi-check-circle fs-1 text-success mb-3"></i>
+                <h3 class="fw-bold mb-1">@ViewBag.ActiveTotal</h3>
+                <p class="text-muted mb-0">الأدوية النشطة</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4 mt-2">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">تحليلات الأدوية</h5>
+                    <div style="position: relative; height: 300px; width: 100%;">
+                        <canvas id="drugsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var ctx = document.getElementById('drugsChart').getContext('2d');
+            var total = @ViewBag.TotalDrugs;
+            var active = @ViewBag.ActiveTotal;
+            var inactive = total - active;
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['نشط', 'غير نشط'],
+                    datasets: [{
+                        data: [active, inactive],
+                        backgroundColor: ['#198754', '#6c757d'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        });
+    </script>
+}
+
+
+

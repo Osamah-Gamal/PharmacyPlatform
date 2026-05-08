@@ -1,0 +1,280 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.Drug>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    ViewData["Title"] = "إدارة الأدوية";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 @(isRTL ? "flex-row-reverse" : "")">
+        <div>
+            <h1 class="fw-bold mb-1">كتالوج الأدوية</h1>
+            <p class="text-muted">إدارة الأدوية والمستحضرات الصيدلانية</p>
+        </div>
+        @if (ViewBag.CanAddDrug == true || User.IsInRole("Admin") || User.IsInRole("PharmacyManager") || User.IsInRole("CompanyManager"))
+        {
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-success rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#importExcelModal">
+                    <i class="fas fa-file-excel me-2"></i> استيراد من إكسل
+                </button>
+                <a asp-action="Create" asp-route-pharmacyId="@ViewBag.EntityId" asp-route-companyId="@ViewBag.EntityId" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-plus-lg me-2"></i> إضافة دواء جديد
+                </a>
+            </div>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @Html.Raw(TempData["SuccessMessage"])
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @Html.Raw(TempData["ErrorMessage"])
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <div class="row g-3 align-items-center mb-4">
+                <div class="col-md-8">
+                    <form method="get" class="row g-2">
+                        @if (ViewBag.EntityType == "Pharmacy")
+                        {
+                            <input type="hidden" name="pharmacyId" value="@ViewBag.EntityId" />
+                        }
+                        else
+                        {
+                            <input type="hidden" name="pharmacyId" value="" />
+                        }
+                        @if (ViewBag.EntityType == "Company")
+                        {
+                            <input type="hidden" name="companyId" value="@ViewBag.EntityId" />
+                        }
+                        else
+                        {
+                            <input type="hidden" name="companyId" value="" />
+                        }
+                        <div class="col-sm-6 col-lg-4">
+                            <input type="search" name="searchQuery" value="@(ViewBag.SearchQuery ?? string.Empty)" class="form-control rounded-pill" placeholder="ابحث عن دواء، فئة، أو مصنع" />
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <select name="categoryId" class="form-select rounded-pill">
+                                <option value="">كل الفئات</option>
+                                @if (ViewBag.Categories is Microsoft.AspNetCore.Mvc.Rendering.SelectList categoriesList)
+                                {
+                                    foreach (var item in categoriesList)
+                                    {
+                                        if (item.Value == (ViewBag.SelectedCategoryId?.ToString() ?? ""))
+                                        {
+                                            <option value="@item.Value" selected="selected">@item.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Value">@item.Text</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <select name="manufacturerId" class="form-select rounded-pill">
+                                <option value="">كل المصنعين</option>
+                                @if (ViewBag.Manufacturers is Microsoft.AspNetCore.Mvc.Rendering.SelectList manufacturersList)
+                                {
+                                    foreach (var item in manufacturersList)
+                                    {
+                                        if (item.Value == (ViewBag.SelectedManufacturerId?.ToString() ?? ""))
+                                        {
+                                            <option value="@item.Value" selected="selected">@item.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Value">@item.Text</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-2 d-grid">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">فلتر</button>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="forbiddenOnlySwitch" name="forbiddenOnly" value="true" @(ViewBag.ForbiddenOnly == true ? "checked" : "") onchange="this.form.submit()">
+                                <label class="form-check-label fw-bold text-danger" for="forbiddenOnlySwitch">عرض الأدوية المحظورة فقط</label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                        <button type="button" class="btn btn-outline-success rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#importExcelModal">
+                            <i class="fas fa-file-excel me-2"></i> استيراد من إكسل
+                        </button>
+                        <a asp-action="Create" asp-route-pharmacyId="@ViewBag.EntityId" asp-route-companyId="@ViewBag.EntityId" class="btn btn-primary rounded-pill px-4">
+                            <i class="bi bi-plus-lg me-2"></i> إضافة دواء جديد
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var drug in Model)
+                    {
+                        <div class="col-12">
+                            <div class="card border-0 shadow-sm rounded-4 hover-card transition-all">
+                                <div class="card-body d-flex flex-column flex-md-row align-items-md-center p-3 gap-3">
+                                    <div class="d-flex align-items-center gap-3" style="min-width: 250px;">
+                                        @if (!string.IsNullOrEmpty(drug.MainImage))
+                                        {
+                                            <img src="@drug.MainImage" class="rounded-circle shadow-sm" style="width: 56px; height: 56px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; flex-shrink: 0;">
+                                                <i class="bi bi-capsule fs-4 text-primary"></i>
+                                            </div>
+                                        }
+                                        <div class="flex-grow-1">
+                                            <h5 class="fw-bold mb-1 text-truncate">@(!string.IsNullOrEmpty(drug.TradeNameAr) ? drug.TradeNameAr : drug.TradeName)</h5>
+                                            <p class="small text-muted mb-0 text-truncate">@(!string.IsNullOrEmpty(drug.ScientificNameAr) ? drug.ScientificNameAr : drug.ScientificName)</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex flex-wrap gap-2 flex-grow-1">
+                                        @if (!string.IsNullOrEmpty(drug.Category?.CategoryNameAr))
+                                        {
+                                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill">@drug.Category.CategoryNameAr</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(drug.Manufacturer?.NameAr))
+                                        {
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill">@drug.Manufacturer.NameAr</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(drug.Strength))
+                                        {
+                                            <span class="badge bg-info bg-opacity-10 text-info rounded-pill">@drug.Strength @drug.StrengthUnit</span>
+                                        }
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-3 ms-md-auto">
+                                        <div class="text-primary fw-bold fs-5 mb-0" style="min-width: 80px; text-align: center;">@drug.Price.ToString("C2")</div>
+                                        
+                                        <div class="d-flex gap-1 flex-column align-items-end">
+                                            <div>
+                                                @if (drug.IsActive)
+                                                {
+                                                    <span class="badge bg-success rounded-pill">نشط</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary rounded-pill">غير نشط</span>
+                                                }
+                                                @if (drug.RequiresPrescription)
+                                                {
+                                                    <span class="badge bg-warning text-dark rounded-pill">وصفة</span>
+                                                }
+                                                @if (drug.IsForbidden)
+                                                {
+                                                    <span class="badge bg-danger rounded-pill">محظور</span>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex gap-2">
+                                            <a asp-action="Details" asp-route-id="@drug.Id" class="btn btn-sm btn-outline-info rounded-circle" title="عرض التفاصيل"><i class="bi bi-eye"></i></a>
+                                            @if (User.IsInRole("Admin") || 
+                                                (User.IsInRole("PharmacyManager") && drug.PharmacyId == (int?)ViewBag.UserPharmacyId) ||
+                                                (User.IsInRole("CompanyManager") && drug.CompanyId == (int?)ViewBag.UserCompanyId))
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@drug.Id" class="btn btn-sm btn-outline-primary rounded-circle" title="@Localizer["Edit"]">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-capsule fs-1 text-muted mb-3 d-block"></i>
+                        <p class="text-muted mb-3">لا توجد أدوية مطابقة للفلترة الحالية.</p>
+                        @if (ViewBag.CanAddDrug == true || User.IsInRole("Admin") || User.IsInRole("PharmacyManager") || User.IsInRole("CompanyManager"))
+                        {
+                            <a asp-action="Create" asp-route-pharmacyId="@ViewBag.EntityId" asp-route-companyId="@ViewBag.EntityId" class="btn btn-primary rounded-pill">
+                                <i class="bi bi-plus-circle me-2"></i> إضافة دواء جديد
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Excel Import Modal -->
+<div class="modal fade" id="importExcelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title fw-bold">استيراد الأدوية عبر إكسل</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            
+            <div class="modal-body pb-0 text-center">
+                <p class="mb-3">لضمان إدخال البيانات بشكل صحيح، يرجى تحميل النموذج الخاص بنا وتعبئة بيانات الأدوية داخله، ثم إعادة رفعه هنا.</p>
+                <a asp-controller="Drug" asp-action="DownloadExcelTemplate" class="btn btn-outline-primary rounded-pill px-4 mb-3">
+                    <i class="fas fa-download me-2"></i> تحميل قالب الإكسل
+                </a>
+            </div>
+
+            <form asp-action="ImportBulkExcel" method="post" enctype="multipart/form-data">
+                <div class="modal-body border-top mt-2">
+                    <input type="hidden" name="pharmacyId" value="@(ViewBag.UserPharmacyId ?? (ViewBag.EntityType == "Pharmacy" ? ViewBag.EntityId : null))" />
+                    <input type="hidden" name="companyId" value="@(ViewBag.UserCompanyId ?? (ViewBag.EntityType == "Company" ? ViewBag.EntityId : null))" />
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">اختر ملف إكسل المعبأ (.xlsx)</label>
+                        <input type="file" name="excelFile" class="form-control" accept=".xlsx" required />
+                    </div>
+                    <div class="small text-muted bg-light p-3 rounded-3">
+                        <p class="mb-2"><strong>ملاحظات هامة:</strong></p>
+                        <ul class="mb-0 px-3">
+                            <li>لا تقم بتغيير أسماء أو ترتيب الأعمدة في النموذج.</li>
+                            <li>للأدوية البديلة، اكتب الأكواد أو الأسماء مفصولة بفاصلة (،) في العمود المخصص.</li>
+                            <li>الأعمدة الأساسية (الاسم التجاري أو العلمي) مطلوبة.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4">
+                        <i class="fas fa-upload me-2"></i> بدأ الاستيراد
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+</style>
+
+
+
+

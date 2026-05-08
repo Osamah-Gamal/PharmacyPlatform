@@ -1,0 +1,180 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.Notification>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@inject IHtmlLocalizer<GlobalResource> SharedLocalizer
+
+@{
+    ViewData["Title"] = SharedLocalizer["Notifications"];
+}
+
+<div class="container py-5">
+    <div class="row mb-4 animate__animated animate__fadeIn">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-1">مركز الإشعارات</h2>
+            <p class="text-muted small">إدارة تنبيهات النظام والرسائل الخاصة بك</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            @if (Model.Any(n => !n.IsRead))
+            {
+                <form asp-action="MarkAllAsRead" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-light rounded-pill px-4 shadow-sm border small">
+                        <i class="bi bi-check2-all me-1"></i> تحديد الكل كمقروء
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <!-- Notification Tabs -->
+        <ul class="nav nav-pills nav-fill bg-light p-2" id="notificationTabs" role="tablist">
+            @{
+                var filteredModel = Model.Where(n => n.NotificationType != "ChatMessage").ToList();
+            }
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill fw-bold small" id="all-tab" data-bs-toggle="pill" data-bs-target="#all" type="button" role="tab">الكل (@filteredModel.Count)</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill fw-bold small" id="unread-tab" data-bs-toggle="pill" data-bs-target="#unread" type="button" role="tab">غير مقروء (@filteredModel.Count(n => !n.IsRead))</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill fw-bold small" id="system-tab" data-bs-toggle="pill" data-bs-target="#system" type="button" role="tab">النظام</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill fw-bold small" id="requests-tab" data-bs-toggle="pill" data-bs-target="#requests" type="button" role="tab">تتبع الطلبات</button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="notificationTabsContent">
+            <!-- All Notifications -->
+            <div class="tab-pane fade show active" id="all" role="tabpanel">
+                @if (!filteredModel.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-bell-slash display-4 text-muted opacity-25"></i>
+                        <p class="mt-3 text-muted">لا توجد إشعارات</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var n in filteredModel)
+                        {
+                            <partial name="_NotificationItem" model="n" />
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Unread Notifications -->
+            <div class="tab-pane fade" id="unread" role="tabpanel">
+                @{ var unread = filteredModel.Where(n => !n.IsRead); }
+                @if (!unread.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-check2-circle display-4 text-success opacity-25"></i>
+                        <p class="mt-3 text-muted">أنت مطلع على كل شيء!</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var n in unread)
+                        {
+                            <partial name="_NotificationItem" model="n" />
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- System Notifications -->
+            <div class="tab-pane fade" id="system" role="tabpanel">
+                @{ var system = Model.Where(n => n.NotificationType != "ChatMessage"); }
+                @if (!system.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-info-circle display-4 text-muted opacity-25"></i>
+                        <p class="mt-3 text-muted">لا توجد إشعارات نظام</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var n in system)
+                        {
+                            <partial name="_NotificationItem" model="n" />
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Requests Tracking -->
+            <div class="tab-pane fade" id="requests" role="tabpanel">
+                @{ var requests = ViewBag.UserRequests as IEnumerable<dynamic> ?? new List<dynamic>(); }
+                @if (!requests.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-file-earmark-text display-4 text-muted opacity-25"></i>
+                        <p class="mt-3 text-muted">لا توجد طلبات</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var request in requests)
+                        {
+                            <div class="list-group-item px-4 py-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">@request.Title</h6>
+                                        <p class="mb-1 text-muted small">@request.DescriptionAr</p>
+                                        <span class="badge bg-@(request.Status == "Approved" ? "success" : request.Status == "Rejected" ? "danger" : "warning")">@request.Status</span>
+                                    </div>
+                                    <small class="text-muted">@request.CreatedAt.ToString("dd/MM/yyyy")</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function markAsRead(id) {
+            fetch(`/Notifications/MarkAsRead/${id}`, { method: 'POST' })
+                .then(response => {
+                    if (response.ok) {
+                        const el = document.getElementById(`notification-${id}`);
+                        el.classList.remove('bg-light', 'border-start', 'border-4', 'border-primary');
+                        el.classList.add('bg-white');
+                        const markBtn = el.querySelector('button[onclick^="markAsRead"]');
+                        if (markBtn) markBtn.closest('li').remove();
+                        updateBadge();
+                    }
+                });
+        }
+
+        function deleteNotification(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الإشعار؟')) {
+                fetch(`/Notifications/Delete/${id}`, { method: 'POST' })
+                    .then(response => {
+                        if (response.ok) {
+                            document.getElementById(`notification-${id}`).remove();
+                            updateBadge();
+                        }
+                    });
+            }
+        }
+    </script>
+}
+
+<style>
+    .extremely-small { font-size: 0.75rem; }
+    .glass-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); }
+</style>
+
+
+
+

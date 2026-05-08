@@ -1,0 +1,368 @@
+@model PharmacySystem.Domain.Entities.SystemSettings
+@{
+    ViewData["Title"] = "إعدادات النظام العامة";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 @(isRTL ? "flex-row-reverse" : "")">
+        <div>
+            <h1 class="fw-bold mb-1">لوحة الإعدادات الشاملة</h1>
+            <p class="text-muted text-sm">إدارة محتوى المنصة، سياسات الأمان، وروابط التواصل الاجتماعي</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-4 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- تبويبات الإعدادات الرئيسية -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-0 p-0">
+            <ul class="nav nav-tabs border-0 px-4 pt-3 gap-2 flex-wrap" id="mainSettingsTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active rounded-3 px-4 py-2" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab">
+                        <i class="bi bi-gear me-2"></i> الإعدادات العامة
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 px-4 py-2" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categories" type="button" role="tab">
+                        <i class="bi bi-tags me-2"></i> فئات الأدوية
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 px-4 py-2" id="manufacturers-tab" data-bs-toggle="tab" data-bs-target="#manufacturers" type="button" role="tab">
+                        <i class="bi bi-building me-2"></i> المصنعون
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 px-4 py-2" id="forbidden-tab" data-bs-toggle="tab" data-bs-target="#forbidden" type="button" role="tab">
+                        <i class="bi bi-exclamation-triangle me-2"></i> المكونات الممنوعة
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 px-4 py-2" id="plans-tab" data-bs-toggle="tab" data-bs-target="#plans" type="button" role="tab">
+                        <i class="bi bi-credit-card me-2"></i> خطط الاشتراك
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 px-4 py-2" id="currencies-tab" data-bs-toggle="tab" data-bs-target="#currencies" type="button" role="tab">
+                        <i class="bi bi-cash-coin me-2"></i> العملات
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="tab-content p-4" id="mainSettingsTabContent">
+                
+                <!-- ============================================ -->
+                <!-- تبويب الإعدادات العامة (General Settings) -->
+                <!-- ============================================ -->
+                <div class="tab-pane fade show active" id="general" role="tabpanel">
+                    <form asp-action="GlobalSettings" method="post" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="row g-0">
+                            <!-- Tabs Navigation Side (الجانبية) -->
+                            <div class="col-md-3 bg-light border-@(isRTL ? "start" : "end") rounded-4">
+                                <div class="nav flex-column nav-pills p-3 pt-4 h-100" id="settingsTabs" role="tablist" aria-orientation="vertical">
+                                    <button class="nav-link active py-3 text-start mb-2 rounded-3 fw-bold" id="basics-tab" data-bs-toggle="pill" data-bs-target="#basics" type="button" role="tab">
+                                        <i class="bi bi-info-circle me-3 ms-1"></i> معلومات الهوية
+                                    </button>
+                                    <button class="nav-link py-3 text-start mb-2 rounded-3 fw-bold" id="about-tab" data-bs-toggle="pill" data-bs-target="#about" type="button" role="tab">
+                                        <i class="bi bi-file-text me-3 ms-1"></i> صفحة "من نحن"
+                                    </button>
+                                    <button class="nav-link py-3 text-start mb-2 rounded-3 fw-bold" id="contact-tab" data-bs-toggle="pill" data-bs-target="#contact" type="button" role="tab">
+                                        <i class="bi bi-headset me-3 ms-1"></i> بيانات "اتصل بنا"
+                                    </button>
+                                    <button class="nav-link py-3 text-start mb-2 rounded-3 fw-bold" id="social-tab" data-bs-toggle="pill" data-bs-target="#social" type="button" role="tab">
+                                        <i class="bi bi-share me-3 ms-1"></i> الشبكات الاجتماعية
+                                    </button>
+                                    <button class="nav-link py-3 text-start mb-2 rounded-3 fw-bold text-danger" id="ai-tab" data-bs-toggle="pill" data-bs-target="#ai" type="button" role="tab">
+                                        <i class="bi bi-robot me-3 ms-1"></i> محرك الذكاء الاصطناعي
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tabs Content Side -->
+                            <div class="col-md-9 bg-white">
+                                <div class="tab-content p-5" id="settingsTabsContent">
+                                    
+                                    <!-- TAB 1: BASICS -->
+                                    <div class="tab-pane fade show active" id="basics" role="tabpanel">
+                                        <h4 class="fw-bold mb-4">هوية المنصة</h4>
+                                        <div class="row g-4">
+                                            <div class="col-md-8">
+                                                <div class="mb-4">
+                                                    <label asp-for="SystemName" class="form-label fw-bold">اسم المنصة الرسمي</label>
+                                                    <input asp-for="SystemName" class="form-control form-control-lg border-0 bg-light rounded-pill px-4" />
+                                                </div>
+                                                <div class="mb-4">
+                                                    <label asp-for="SystemDescriptionAr" class="form-label fw-bold">وصف قصير (للظهور في محركات البحث)</label>
+                                                    <textarea asp-for="SystemDescriptionAr" class="form-control border-0 bg-light rounded-4 px-4 py-3" rows="3"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 text-center">
+                                                <label class="form-label fw-bold d-block mb-3">شعار المنصة</label>
+                                                <div class="mb-3 position-relative d-inline-block">
+                                                    @if (!string.IsNullOrEmpty(Model.LogoPath)) {
+                                                        <img src="@Model.LogoPath" alt="Logo" class="rounded-4 shadow-sm" style="width: 120px; height: 120px; object-fit: contain;">
+                                                    } else {
+                                                        <div class="bg-light rounded-4 d-flex align-items-center justify-content-center" style="width: 120px; height: 120px;">
+                                                            <i class="bi bi-image fs-1 text-muted"></i>
+                                                        </div>
+                                                    }
+                                                </div>
+                                                <input type="file" name="logoFile" class="form-control form-control-sm border-0 bg-light rounded-pill" accept="image/*" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- TAB 2: ABOUT US -->
+                                    <div class="tab-pane fade" id="about" role="tabpanel">
+                                        <h4 class="fw-bold mb-4">محتوى صفحة "من نحن"</h4>
+                                        <div class="mb-4">
+                                            <label asp-for="AboutUsTextAr" class="form-label fw-bold">الوصف التعريفي</label>
+                                            <textarea asp-for="AboutUsTextAr" class="form-control border-0 bg-light rounded-4 p-4" rows="6"></textarea>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label asp-for="VisionAr" class="form-label fw-bold">الرؤية</label>
+                                            <textarea asp-for="VisionAr" class="form-control border-0 bg-light rounded-4 p-4" rows="4"></textarea>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label asp-for="MissionAr" class="form-label fw-bold">المهمة</label>
+                                            <textarea asp-for="MissionAr" class="form-control border-0 bg-light rounded-4 p-4" rows="4"></textarea>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label asp-for="ValuesAr" class="form-label fw-bold">القيم</label>
+                                            <textarea asp-for="ValuesAr" class="form-control border-0 bg-light rounded-4 p-4" rows="4"></textarea>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label asp-for="TermsAndConditionsAr" class="form-label fw-bold">الشروط والأحكام</label>
+                                            <textarea asp-for="TermsAndConditionsAr" class="form-control border-0 bg-light rounded-4 p-4" rows="6"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- TAB 3: CONTACT US DATA -->
+                                    <div class="tab-pane fade" id="contact" role="tabpanel">
+                                        <h4 class="fw-bold mb-4">بيانات التواصل المباشر</h4>
+                                        <div class="row g-4">
+                                            <div class="col-md-12">
+                                                <label class="form-label fw-bold"><i class="bi bi-geo-alt-fill text-primary me-2"></i> العنوان الجغرافي</label>
+                                                <input asp-for="AddressAr" class="form-control border-0 bg-light rounded-pill px-4" placeholder="مثلاً: اليمن - صنعاء - شارع الستين" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold"><i class="bi bi-envelope-at-fill text-primary me-2"></i> بريد الدعم الفني</label>
+                                                <input asp-for="ContactEmail" type="email" class="form-control border-0 bg-light rounded-pill px-4" placeholder="support@domain.com" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold"><i class="bi bi-telephone-fill text-primary me-2"></i> رقم الهاتف الموحد</label>
+                                                <input asp-for="ContactPhone" class="form-control border-0 bg-light rounded-pill px-4" dir="ltr" placeholder="+967..." />
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label class="form-label fw-bold"><i class="bi bi-clock-fill text-primary me-2"></i> ساعات الدعم</label>
+                                                <input asp-for="SupportHours" class="form-control border-0 bg-light rounded-pill px-4" placeholder="مثال: من السبت للخميس، 8 ص - 10 م" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- TAB 4: SOCIAL MEDIA -->
+                                    <div class="tab-pane fade" id="social" role="tabpanel">
+                                        <h4 class="fw-bold mb-4">قنوات الربط الاجتماعي</h4>
+                                        <div class="row g-4">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">فيسبوك</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text border-0 bg-light text-primary rounded-pill-start px-3"><i class="bi bi-facebook fs-5"></i></span>
+                                                    <input asp-for="FacebookUrl" class="form-control border-0 bg-light rounded-pill-end px-4" placeholder="https://facebook.com/..." />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">واتساب</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text border-0 bg-light text-success rounded-pill-start px-3"><i class="bi bi-whatsapp fs-5"></i></span>
+                                                    <input asp-for="WhatsAppNumber" class="form-control border-0 bg-light rounded-pill-end px-4" placeholder="+967..." />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">إنستجرام</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text border-0 bg-light text-danger rounded-pill-start px-3"><i class="bi bi-instagram fs-5"></i></span>
+                                                    <input asp-for="InstagramUrl" class="form-control border-0 bg-light rounded-pill-end px-4" placeholder="https://instagram.com/..." />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">تويتر (X)</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text border-0 bg-light text-dark rounded-pill-start px-3"><i class="bi bi-twitter-x fs-5"></i></span>
+                                                    <input asp-for="TwitterUrl" class="form-control border-0 bg-light rounded-pill-end px-4" placeholder="https://twitter.com/..." />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- TAB 5: AI SETTINGS -->
+                                    <div class="tab-pane fade" id="ai" role="tabpanel">
+                                        <div class="d-flex align-items-center mb-4">
+                                            <h4 class="fw-bold m-0 text-danger">نظام الحماية والرقابة (AI)</h4>
+                                            <div class="form-check form-switch @(isRTL ? "ms-0 me-auto" : "ms-auto")">
+                                                <input asp-for="EnableAiProhibitedCheck" class="form-check-input" role="switch" />
+                                                <label class="form-check-label fw-bold" asp-for="EnableAiProhibitedCheck">تفعيل الرقابة</label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="alert alert-warning border-0 shadow-sm rounded-4 mb-4">
+                                            <i class="bi bi-shield-lock-fill me-2"></i> يتم استدعاء محرك الذكاء الاصطناعي لفحص أي مادة دوائية جديدة ومقارنتها بقائمة المحظورات والكلمات الممنوعة.
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label asp-for="ProhibitedKeywords" class="form-label fw-bold">الكلمات الدلالية المحظورة</label>
+                                            <textarea asp-for="ProhibitedKeywords" class="form-control border-0 bg-light text-danger rounded-4 p-4" rows="5" placeholder="مثال: ترامادول, مورفين, سيبوتريم..."></textarea>
+                                            <div class="form-text mt-2 small text-muted">يفضل الفصل بين الكلمات بفاصلة (،) لضمان دقة القراءة التلقائية.</div>
+                                        </div>
+
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-md-6">
+                                                <div class="form-check form-switch bg-light p-3 rounded-4">
+                                                    <input asp-for="AllowPharmacyManagerForbiddenDrugAdd" class="form-check-input" role="switch" />
+                                                    <label class="form-check-label fw-bold" asp-for="AllowPharmacyManagerForbiddenDrugAdd">السماح لمديري الصيدليات بإضافة أدوية محظورة</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-check form-switch bg-light p-3 rounded-4">
+                                                    <input asp-for="AllowCompanyManagerForbiddenDrugAdd" class="form-check-input" role="switch" />
+                                                    <label class="form-check-label fw-bold" asp-for="AllowCompanyManagerForbiddenDrugAdd">السماح لمديري الشركات بإضافة أدوية محظورة</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-check form-switch mt-4 bg-light p-3 rounded-4 px-5">
+                                            <input asp-for="AllowManagerOverrideRequest" class="form-check-input" role="switch" />
+                                            <label class="form-check-label ms-2 fw-bold" asp-for="AllowManagerOverrideRequest">السماح بتقديم طلب "تجاوز يدوي" لمدير النظام عند الحظر</label>
+                                        </div>
+                                    </div>
+
+                                </div> <!-- End settingsTabsContent -->
+                            </div>
+                        </div>
+
+                        <!-- Global Footer Save -->
+                        <div class="card-footer bg-light p-4 text-@(isRTL ? "start" : "end") border-0 mt-3 rounded-4">
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 shadow-sm py-2 fw-bold transition-all">
+                                <i class="bi bi-save2 me-2"></i> حفظ الإعدادات بالكامل
+                            </button>
+                        </div>
+                    </form>
+                </div> <!-- End general tab -->
+
+                <!-- ============================================ -->
+                <!-- تبويب فئات الأدوية -->
+                <!-- ============================================ -->
+                <div class="tab-pane fade" id="categories" role="tabpanel">
+                    @await Html.PartialAsync("~/Views/Settings/DrugCategories/Index.cshtml", (IEnumerable<PharmacySystem.Domain.Entities.DrugCategory>)ViewBag.DrugCategories)
+                </div>
+
+                <!-- ============================================ -->
+                <!-- تبويب المصنعون -->
+                <!-- ============================================ -->
+                <div class="tab-pane fade" id="manufacturers" role="tabpanel">
+                    @await Html.PartialAsync("~/Views/Settings/Manufacturers/Index.cshtml", (IEnumerable<PharmacySystem.Domain.Entities.Manufacturer>)ViewBag.Manufacturers)
+                </div>
+
+                <!-- ============================================ -->
+                <!-- تبويب المكونات الممنوعة -->
+                <!-- ============================================ -->
+                <div class="tab-pane fade" id="forbidden" role="tabpanel">
+                    @await Html.PartialAsync("~/Views/Settings/ForbiddenIngredients/Index.cshtml", (IEnumerable<PharmacySystem.Domain.Entities.ForbiddenIngredient>)ViewBag.ForbiddenIngredients)
+                </div>
+
+                <!-- ============================================ -->
+                <!-- تبويب خطط الاشتراك -->
+                <!-- ============================================ -->
+                <div class="tab-pane fade" id="plans" role="tabpanel">
+                    @await Html.PartialAsync("~/Views/Settings/SubscriptionPlans/Index.cshtml", (IEnumerable<PharmacySystem.Domain.Entities.SubscriptionPlan>)ViewBag.SubscriptionPlans)
+                </div>
+
+                <!-- ============================================ -->
+                <!-- تبويب العملات -->
+                <!-- ============================================ -->
+                <div class="tab-pane fade" id="currencies" role="tabpanel">
+                     @await Html.PartialAsync("~/Views/Settings/Currencies/Index.cshtml", (IEnumerable<PharmacySystem.Domain.Entities.Currency>)ViewBag.Currencies)
+                </div>
+
+            </div> <!-- End mainSettingsTabContent -->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .nav-tabs .nav-link {
+            color: #6c757d;
+            transition: all 0.3s ease;
+            border: none;
+            background: #f8f9fa;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            background-color: #e9ecef;
+            color: #0d6efd;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: #0d6efd;
+            color: white;
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+        }
+        
+        .nav-pills .nav-link { 
+            color: #6c757d; 
+            transition: 0.3s; 
+            border: 1px solid transparent; 
+            margin-bottom: 0.5rem;
+        }
+        .nav-pills .nav-link:hover { background-color: rgba(0,0,0,0.03); }
+        .nav-pills .nav-link.active { 
+            background-color: #0d6efd !important; 
+            color: white !important; 
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.2); 
+        }
+        
+        .tab-pane {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .rounded-pill-start {
+            border-top-left-radius: 50rem !important;
+            border-bottom-left-radius: 50rem !important;
+        }
+        
+        .rounded-pill-end {
+            border-top-right-radius: 50rem !important;
+            border-bottom-right-radius: 50rem !important;
+        }
+        
+        .flex-wrap {
+            flex-wrap: wrap !important;
+        }
+        
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+    </style>
+}

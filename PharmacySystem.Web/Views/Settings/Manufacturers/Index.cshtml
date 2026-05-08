@@ -1,0 +1,77 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.Manufacturer>
+@{
+    ViewData["Title"] = "إدارة المصنعين";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">المصنعون</h1>
+            <p class="text-muted small mb-0">إدارة قائمة المصنعين والشركات المصنعة</p>
+        </div>
+        <a asp-action="CreateManufacturer" class="btn btn-primary rounded-pill px-4 shadow-sm">
+            <i class="bi bi-plus-lg me-2"></i> إضافة مصنع جديد
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0 fw-bold py-3 px-4">اسم المصنع</th>
+                            <th class="border-0 fw-bold py-3 px-4">البلد</th>
+                            <th class="border-0 fw-bold py-3 px-4">الحالة</th>
+                            <th class="border-0 fw-bold py-3 px-4">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="py-3 px-4">@item.NameAr</td>
+                                <td class="py-3 px-4">@item.CountryAr</td>
+                                <td class="py-3 px-4">
+                                    <span class="badge @(item.IsActive ? "bg-success" : "bg-secondary") rounded-pill">
+                                        @(item.IsActive ? "نشط" : "غير نشط")
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="EditManufacturer" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="ToggleManufacturerStatus" method="post" asp-antiforgery="true" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn @(item.IsActive ? "btn-warning" : "btn-success") btn-sm rounded-pill px-3" title="@(item.IsActive ? "إلغاء التفعيل" : "تفعيل")">
+                                                <i class="bi @(item.IsActive ? "bi-pause" : "bi-play")"></i>
+                                            </button>
+                                        </form>
+                                        <form asp-action="DeleteManufacturer" method="post" asp-antiforgery="true" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المصنع؟');">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

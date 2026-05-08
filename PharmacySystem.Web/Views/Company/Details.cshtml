@@ -1,0 +1,595 @@
+@model PharmacySystem.Domain.Entities.Company
+@using Microsoft.AspNetCore.Mvc.Localization
+@using System.Security.Claims
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@inject IHtmlLocalizer<SharedResource> SharedLocalizer
+@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    ViewData["Title"] = $"{Model.CompanyNameAr} - {Localizer["CorporateProfile"]}";
+    
+    var notAvailable = Localizer["N/A"].Value;
+    var profile = ViewBag.CompanyProfile as PharmacySystem.Domain.Entities.CompanyProfile;
+    var subscriptions = ViewBag.CompanySubscriptions as IEnumerable<PharmacySystem.Domain.Entities.Subscription> ?? Enumerable.Empty<PharmacySystem.Domain.Entities.Subscription>();
+    var companyDrugs = ViewBag.CompanyDrugs as IEnumerable<PharmacySystem.Domain.Entities.Drug> ?? Enumerable.Empty<PharmacySystem.Domain.Entities.Drug>();
+}
+
+<div class="container py-4">
+    <!-- Hero Section - Company Header -->
+    <div class="premium-hero py-4 mb-4 rounded-4 shadow-sm overflow-hidden position-relative" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+        <div class="container position-relative" style="z-index: 2;">
+            <div class="row align-items-center">
+                <div class="col-lg-8 @(isRTL ? "text-end" : "text-start")">
+                    <div class="d-flex @(isRTL ? "flex-row-reverse" : "") align-items-center gap-3 mb-3">
+                        @if (!string.IsNullOrEmpty(Model.Logo))
+                        {
+                            <img src="@Model.Logo" alt="Company Logo" class="rounded-circle shadow-sm" style="width: 80px; height: 80px; object-fit: cover; border: 3px solid rgba(255,255,255,0.5);" />
+                        }
+                        else
+                        {
+                            <div class="bg-white bg-opacity-20 rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                <i class="bi bi-building fs-1 text-white"></i>
+                            </div>
+                        }
+                        <div>
+                            <h1 class="display-5 fw-bold text-white mb-1 d-flex align-items-center">
+                                @Model.CompanyNameAr
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <button class="btn btn-link p-0 text-danger border-0 ms-3 interactive-btn" onclick="toggleFavorite(1, @Model.Id, this)" title="@Localizer["Toggle Favorite"]">
+                                        <i class="bi bi-@(ViewBag.IsFavorite == true ? "heart-fill text-danger" : "heart text-white") fs-3"></i>
+                                    </button>
+                                }
+                            </h1>
+                            <div class="d-flex @(isRTL ? "flex-row-reverse" : "") gap-2 mt-2 align-items-center">
+                                <span class="badge @(Model.Status == "Active" ? "bg-success" : "bg-warning") rounded-pill px-3 py-2">
+                                    @(isRTL ? (Model.Status == "Active" ? "نشط" : "قيد المراجعة") : Model.Status)
+                                </span>
+                                <span class="badge bg-info rounded-pill px-3 py-2 me-2">
+                                    <i class="bi bi-geo-alt-fill me-1"></i> @Model.CityAr, @Model.CountryAr
+                                </span>
+                                <div class="rating-stars bg-white bg-opacity-25 rounded-pill px-3 py-1" data-type="1" data-id="@Model.Id" style="cursor: pointer;">
+                                    <span class="text-white fw-bold me-2" id="avgRating">@ViewBag.AverageRating</span>
+                                    @{ int coUserScore = ViewBag.UserRating ?? 0; }
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="bi bi-@(i <= coUserScore ? "star-fill" : "star") text-warning" data-rating="@i"></i>
+                                    }
+                                    <span class="text-white small ms-2">(@ViewBag.RatersCount)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 d-none d-lg-block">
+                    @if (ViewBag.CanManageCompany == true)
+                    {
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a asp-controller="Management" asp-action="SubscriptionDashboard" class="btn btn-primary btn-sm rounded-pill shadow-sm">
+                                <i class="bi bi-cloud-check-fill me-2 ms-2"></i> إدارة الاشتراك
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light btn-sm rounded-pill">
+                                <i class="bi bi-pencil-square me-2"></i> تعديل بيانات الشركة
+                            </a>
+                            <a asp-controller="Drug" asp-action="Create" asp-route-companyId="@Model.Id" class="btn btn-outline-light btn-sm rounded-pill">
+                                <i class="bi bi-plus-circle me-2"></i> إضافة منتج جديد
+                            </a>
+                            <a asp-controller="Drug" asp-action="Index" asp-route-companyId="@Model.Id" class="btn btn-outline-light btn-sm rounded-pill">
+                                <i class="bi bi-list me-2"></i> كتالوج الأدوية
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="hero-overlay position-absolute top-0 start-0 w-100 h-100" style="background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 60%); pointer-events: none;"></div>
+    </div>
+
+    <!-- Information Cards Section - All in One Row at Top -->
+    <div class="row g-3 mb-4">
+        <!-- Commercial Register Card -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2">
+                            <i class="bi bi-file-text text-primary"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">@SharedLocalizer["CommercialRegister"]</h6>
+                    </div>
+                    <p class="mb-0 fw-bold">@Model.CommercialRegister</p>
+                    <small class="text-muted">@SharedLocalizer["TaxNumber"]: @Model.TaxNumber</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Location Card -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-info bg-opacity-10 rounded-circle p-2 me-2">
+                            <i class="bi bi-geo-alt text-info"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">المقر الرئيسي</h6>
+                    </div>
+                    <p class="mb-0 fw-bold">@Model.AddressAr</p>
+                    <small class="text-muted">@Model.CityAr، @Model.CountryAr</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Card -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-success bg-opacity-10 rounded-circle p-2 me-2">
+                            <i class="bi bi-telephone text-success"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">@SharedLocalizer["Contact"]</h6>
+                    </div>
+                    <p class="mb-0 fw-bold">@Model.Phone</p>
+                    <div><small>@Model.Email</small></div>
+                    @if(!string.IsNullOrEmpty(Model.Website))
+                    {
+                        <small class="text-primary"><a href="@Model.Website" target="_blank" class="text-decoration-none">@Model.Website</a></small>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Card -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-warning bg-opacity-10 rounded-circle p-2 me-2">
+                            <i class="bi bi-bar-chart text-warning"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">الإحصائيات</h6>
+                    </div>
+                    <p class="mb-0 fw-bold fs-4 text-primary">@companyDrugs.Count()</p>
+                    <small class="text-muted">إجمالي الأصناف المسجلة</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Working Hours Card -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2">
+                            <i class="bi bi-clock text-primary"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">ساعات العمل</h6>
+                    </div>
+                    <p class="mb-0 fw-bold">@(Model.OpeningTime.HasValue ? Model.OpeningTime.Value.ToString(@"hh\:mm") : "--:--") - @(Model.ClosingTime.HasValue ? Model.ClosingTime.Value.ToString(@"hh\:mm") : "--:--")</p>
+                    <small class="text-muted">الأيام: @(!string.IsNullOrEmpty(Model.WorkingDays) ? Model.WorkingDays.Replace("[", "").Replace("]", "").Replace("\"", "") : "غير محدد")</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Information Row -->
+    <div class="row g-3 mb-4">
+        @{
+            var activeSub = subscriptions.FirstOrDefault(s => s.Status == "Active" && s.EndDate >= DateTime.Now);
+            bool isSubscribed = activeSub != null;
+        }
+        @if (profile != null)
+        {
+            <!-- Owner Information Card -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="bg-secondary bg-opacity-10 rounded-circle p-2 me-2">
+                                <i class="bi bi-person-badge text-secondary"></i>
+                            </div>
+                            <h6 class="fw-bold mb-0">بيانات التأسيس</h6>
+                        </div>
+                        <p class="mb-0">
+                            <span class="fw-bold">نوع المنشأة:</span> @(profile.CompanyType ?? "غير متوفر")
+                        </p>
+                        <small class="text-muted d-block mt-1">تاريخ التأسيس: @(profile.EstablishmentDate?.ToString("dd/MM/yyyy") ?? "غير متوفر")</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- License Expiry Card -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="bg-danger bg-opacity-10 rounded-circle p-2 me-2">
+                                <i class="bi bi-card-checklist text-danger"></i>
+                            </div>
+                            <h6 class="fw-bold mb-0">بيانات الترخيص</h6>
+                        </div>
+                        @if (isSubscribed)
+                        {
+                            <p class="mb-0 fw-bold text-success">مرخصة</p>
+                            <small class="text-muted">رقم التسجيل التجاري: @(Model.CommercialRegister ?? "متوفر")</small>
+                        }
+                        else
+                        {
+                            <p class="mb-0 fw-bold text-danger">التراخيص تتطلب اشتراك فعال</p>
+                            <small class="text-muted">غير متوفر</small>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification Card -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="bg-success bg-opacity-10 rounded-circle p-2 me-2">
+                                <i class="bi bi-shield-check text-success"></i>
+                            </div>
+                            <h6 class="fw-bold mb-0">التوثيق</h6>
+                        </div>
+                        @if (isSubscribed)
+                        {
+                            <p class="mb-0">
+                                <span class="fw-bold text-success"><i class="bi bi-check-circle-fill me-1"></i>موثق</span> 
+                            </p>
+                            <small class="text-muted">الحساب موثق لدى النظام</small>
+                        }
+                        else
+                        {
+                            <p class="mb-0">
+                                <span class="fw-bold text-secondary">غير موثق</span> 
+                            </p>
+                            <small class="text-muted">يتطلب اشتراك فعال للتوثيق</small>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Company DescriptionAr Card -->
+    @if (!string.IsNullOrEmpty(Model.DescriptionAr))
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-file-text-fill text-primary fs-5 me-2"></i>
+                            <h6 class="fw-bold mb-0">نبذة عن الشركة</h6>
+                        </div>
+                        <p class="mb-0 @(isRTL ? "text-end" : "text-start")">@Model.DescriptionAr</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Action Buttons Row (if manager) -->
+    @if (ViewBag.CanManageCompany == true)
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-3">
+                        <div class="d-flex gap-2 flex-wrap justify-content-center">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary rounded-pill">
+                                <i class="bi bi-pencil-square me-2"></i> تعديل البيانات
+                            </a>
+                            <a asp-controller="Drug" asp-action="Create" asp-route-companyId="@Model.Id" class="btn btn-outline-success rounded-pill">
+                                <i class="bi bi-plus-circle me-2"></i> إضافة منتج جديد
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Message Section -->
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-3">
+                    <div class="d-flex gap-2 flex-wrap justify-content-center align-items-center">
+                        <i class="bi bi-chat-dots-fill text-primary fs-5"></i>
+                        <span class="fw-bold">التواصل مع الإدارة:</span>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            if (ViewBag.ManagerId != null && !string.IsNullOrEmpty(ViewBag.ManagerId as string))
+                            {
+                                <a asp-controller="Chat" asp-action="StartWithEntity" asp-route-id="@Model.Id" asp-route-type="Company" 
+                                   class="btn btn-primary btn-sm rounded-pill">
+                                    <i class="bi bi-chat-left-text-fill me-1"></i> مراسلة المدير
+                                </a>
+                            }
+                            <a asp-controller="Chat" asp-action="StartWithAdmin" 
+                               class="btn btn-outline-primary btn-sm rounded-pill">
+                                <i class="bi bi-headset me-1"></i> الدعم الفني
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path" 
+                               class="btn btn-outline-primary btn-sm rounded-pill">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> @SharedLocalizer["LoginToMessage"]
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drugs Section - Displayed First -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 pb-0">
+                    <div class="d-flex justify-content-between align-items-center @(isRTL ? "flex-row-reverse" : "")">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-capsule text-primary me-2"></i> دليل المنتجات والأدوية
+                            <span class="badge bg-primary rounded-pill ms-2">@companyDrugs.Count() صنف</span>
+                        </h5>
+                        @if (ViewBag.CanManageCompany == true)
+                        {
+                            <a asp-controller="Drug" asp-action="Create" asp-route-companyId="@Model.Id" class="btn btn-primary btn-sm rounded-pill">
+                                <i class="bi bi-plus-lg me-1"></i> إضافة منتج جديد
+                            </a>
+                        }
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    @if (companyDrugs.Any())
+                    {
+                        <div class="row g-3">
+                            @foreach (var drug in companyDrugs)
+                            {
+                                <div class="col-md-6 col-lg-4 col-xl-3">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 hover-card transition-all">
+                                        <div class="card-body p-3">
+                                            <div class="d-flex align-items-start mb-2">
+                                                @if (!string.IsNullOrEmpty(drug.MainImage))
+                                                {
+                                                    <img src="@drug.MainImage" class="rounded-circle shadow-sm @(isRTL ? "ms-3" : "me-3")" style="width: 40px; height: 40px; object-fit: cover; flex-shrink: 0;" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="bg-light text-primary fw-bold rounded-circle shadow-sm d-flex align-items-center justify-content-center @(isRTL ? "ms-3" : "me-3")" style="width: 40px; height: 40px; font-size: 0.9rem; flex-shrink: 0;">
+                                                        @{
+                                                            var dName = isRTL && !string.IsNullOrEmpty(drug.TradeNameAr) ? drug.TradeNameAr : drug.TradeNameAr;
+                                                            var initial = string.IsNullOrEmpty(dName) ? "" : dName.Length >= 2 ? dName.Substring(0, 2) : dName;
+                                                        }
+                                                        @initial
+                                                    </div>
+                                                }
+                                                <div class="flex-grow-1 @(isRTL ? "text-end" : "text-start") overflow-hidden">
+                                                    <div class="d-flex justify-content-between align-items-start">
+                                                        <h6 class="fw-bold mb-1 text-truncate" title="@(isRTL && !string.IsNullOrEmpty(drug.TradeNameAr) ? drug.TradeNameAr : drug.TradeNameAr)">
+                                                            @(isRTL && !string.IsNullOrEmpty(drug.TradeNameAr) ? drug.TradeNameAr : drug.TradeNameAr)
+                                                        </h6>
+                                                        @if (drug.RequiresPrescription)
+                                                        {
+                                                            <span class="badge bg-warning rounded-pill ms-1" title="@Localizer["PrescriptionRequired"]">
+                                                                <i class="bi bi-file-medical"></i> Rx
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                    <p class="small text-muted mb-2 text-truncate" title="@drug.ScientificNameAr">@drug.ScientificNameAr</p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                                @if (!string.IsNullOrEmpty(drug.Strength))
+                                                {
+                                                    <span class="badge bg-light text-dark">@drug.Strength @drug.StrengthUnit</span>
+                                                }
+                                                @if (!string.IsNullOrEmpty(drug.DrugFormAr))
+                                                {
+                                                    <span class="badge bg-light text-dark">@drug.DrugFormAr</span>
+                                                }
+                                                @if (drug.Price > 0)
+                                                {
+                                                    <span class="badge bg-success text-white">@drug.Price.ToString("N2") @drug.Currency</span>
+                                                }
+                                            </div>
+                                            
+                                            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                                                <div class="small">
+                                                    @if (drug.IsActive)
+                                                    {
+                                                        <span class="text-success"><i class="bi bi-check-circle-fill"></i> @Localizer["Active"]</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-danger"><i class="bi bi-x-circle-fill"></i> @Localizer["Inactive"]</span>
+                                                    }
+                                                </div>
+                                                <div class="d-flex gap-1">
+                                                    <a asp-controller="Drug" asp-action="Details" asp-route-id="@drug.Id" class="btn btn-sm btn-outline-info rounded-pill" title="@Localizer["View"]">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    @if (ViewBag.CanManageCompany == true)
+                                                    {
+                                                        <a asp-controller="Drug" asp-action="Edit" asp-route-id="@drug.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="@Localizer["Edit"]">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </a>
+                                                        <form asp-controller="Drug" asp-action="ToggleStatus" asp-route-id="@drug.Id" method="post" class="d-inline">
+                                                            <button type="submit" class="btn btn-sm btn-outline-@(drug.IsActive ? "warning" : "success") rounded-pill" title="@(drug.IsActive ? Localizer["Deactivate"] : Localizer["Activate"])">
+                                                                <i class="bi bi-@(drug.IsActive ? "pause-circle" : "play-circle")"></i>
+                                                            </button>
+                                                        </form>
+                                                        <form asp-controller="Drug" asp-action="Delete" asp-route-id="@drug.Id" method="post" class="d-inline" onsubmit="return confirm('@Localizer["Are you sure you want to delete this drug?"]');">
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="@Localizer["Delete"]">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-capsule fs-1 text-muted mb-3 d-block"></i>
+                            <p class="text-muted mb-3">لا توجد منتجات مسجلة لهذه الشركة حالياً.</p>
+                            @if (ViewBag.CanManageCompany == true)
+                            {
+                                <a asp-controller="Drug" asp-action="Create" asp-route-companyId="@Model.Id" class="btn btn-primary rounded-pill">
+                                    <i class="bi bi-plus-circle me-2"></i> إضافة أول منتج
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 pb-0">
+                    <div class="d-flex justify-content-between align-items-center @(isRTL ? "flex-row-reverse" : "")">
+                        <h5 class="fw-bold mb-0">المراجعات والتعليقات</h5>
+                        <div class="text-muted small">آراء المستخدمين حول خدمات الشركة</div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="reviews-list">
+                        @if (ViewBag.CompanyRatings is List<PharmacySystem.Domain.Entities.UserRating> coRatings && coRatings.Any())
+                        {
+                            @foreach (var review in coRatings)
+                            {
+                                <div class="review-item border-bottom py-3 last-child-border-0">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <div class="d-flex align-items-center @(isRTL ? "flex-row-reverse" : "")">
+                                            @if (!string.IsNullOrEmpty(review.UserProfile?.ProfilePicture))
+                                            {
+                                                <img src="@review.UserProfile.ProfilePicture" class="rounded-circle shadow-sm @(isRTL ? "ms-3" : "me-3")" style="width: 45px; height: 45px; object-fit: cover; flex-shrink: 0;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-secondary bg-opacity-10 rounded-circle p-2 @(isRTL ? "ms-3" : "me-3") d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0;">
+                                                    <i class="bi bi-person text-secondary fs-5"></i>
+                                                </div>
+                                            }
+                                            <div class="@(isRTL ? "text-end" : "text-start")">
+                                                <div class="fw-bold fs-6">@(review.UserProfile?.FullNameAr ?? "مستفيد هب-إنتل")</div>
+                                                <div class="text-warning small">
+                                                    @for (int i = 1; i <= 5; i++)
+                                                    {
+                                                        <i class="bi bi-star@(i <= review.Score ? "-fill" : "")"></i>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="text-muted small">@review.CreatedAt.ToString("yyyy/MM/dd")</div>
+                                            @if (User.Identity?.IsAuthenticated == true && review.UserId == (User.Identity as ClaimsIdentity)?.FindFirst(ClaimTypes.NameIdentifier)?.Value)
+                                            {
+                                                <div class="mt-1">
+                                                    <button class="btn btn-sm btn-link text-primary p-0 text-decoration-none" 
+                                                            onclick="triggerRatingClick(@review.Score, '@(review.Comment?.Replace("'", "\\'") ?? "")')">تعديل</button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(review.Comment))
+                                    {
+                                        <p class="mb-0 text-secondary @(isRTL ? "text-end" : "text-start")">@review.Comment</p>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-5 text-muted">
+                                <i class="bi bi-chat-left-text fs-1 mb-3 d-block"></i>
+                                <p>لا توجد مراجعات لهذه الشركة حتى الآن.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .premium-hero {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .glass-card {
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .hover-card {
+        transition: all 0.3s ease;
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+    
+    .bg-white.bg-opacity-20 {
+        background-color: rgba(255,255,255,0.2);
+    }
+    
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+    
+    .hero-overlay {
+        pointer-events: none;
+    }
+    
+    .card-header {
+        background: transparent;
+    }
+    
+    @@media (max-width: 768px) {
+        .container {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        
+        .premium-hero {
+            margin-bottom: 1rem !important;
+        }
+    }
+</style>
+
+@section Scripts {
+    <!-- Logic moved to interactive.js -->
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

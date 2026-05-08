@@ -1,0 +1,199 @@
+@model PharmacySystem.Domain.Entities.Drug
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    ViewData["Title"] = "تعديل بيانات الدواء";
+}
+
+<div class="container py-4" dir="rtl">
+    <div class="mb-4 text-start">
+        <h1 class="fw-bold mb-1 text-primary">تعديل بيانات الدواء</h1>
+        <p class="text-muted">تحديث معلومات الدواء في النظام</p>
+    </div>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="card border-0 shadow-sm rounded-4 p-4">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4" role="alert"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Basic Information -->
+        <div class="mb-4">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="bi bi-info-circle me-2"></i> البيانات الأساسية</h5>
+            <div class="row g-3">
+                 <div class="col-12 mb-4">
+                      <label class="form-label fw-bold text-primary">الهوية البصرية للدواء</label>
+                      <div class="d-flex align-items-center gap-4 mt-2">
+                          <div class="position-relative">
+                              <img src="@(string.IsNullOrEmpty(Model.MainImage) ? "/img/default-drug.png" : Model.MainImage)" 
+                                   alt="Drug Image" class="rounded-4 shadow-sm border" id="imagePreview" 
+                                   style="width: 150px; height: 120px; object-fit: cover;" onerror="this.src='https://ui-avatars.com/api/?name=Drug&background=2a5298&color=fff&size=128'"/>
+                              <label for="mainImage" class="btn btn-sm btn-primary position-absolute bottom-0 end-0 rounded-circle shadow" 
+                                     style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                  <i class="bi bi-camera"></i>
+                              </label>
+                              <input type="file" name="mainImage" id="mainImage" class="d-none" accept="image/*" onchange="previewDrugImage(this)" />
+                          </div>
+                          <div class="flex-grow-1">
+                              <h6 class="fw-bold mb-1 text-dark">تحديث صورة الدواء</h6>
+                              <p class="text-muted small mb-0">يرجى إرفاق صورة واضحة لعلبة الدواء.</p>
+                          </div>
+                      </div>
+                  </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TradeNameAr" class="form-label fw-bold">الاسم التجاري (عربي) <span class="text-danger">*</span></label>
+                    <input asp-for="TradeNameAr" class="form-control rounded-3" placeholder="أدخل الاسم التجاري بالعربي" required />
+                    <span asp-validation-for="TradeNameAr" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ScientificNameAr" class="form-label fw-bold">الاسم العلمي (عربي) <span class="text-danger">*</span></label>
+                    <input asp-for="ScientificNameAr" class="form-control rounded-3" placeholder="أدخل الاسم العلمي بالعربي" required />
+                    <span asp-validation-for="ScientificNameAr" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="DescriptionAr" class="form-label fw-bold">وصف الدواء</label>
+                    <textarea asp-for="DescriptionAr" class="form-control rounded-3" rows="3" placeholder="اكتب وصفاً مختصراً للدواء"></textarea>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Price" class="form-label fw-bold">السعر <span class="text-danger">*</span></label>
+                    <input asp-for="Price" type="number" step="0.01" class="form-control rounded-3" value="@Model.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Currency" class="form-label fw-bold">العملة</label>
+                    <select asp-for="Currency" class="form-select rounded-3" asp-items="ViewBag.Currencies">
+                        <option value="SAR">ريال سعودي</option>
+                        <option value="YER">ريال يمني</option>
+                        <option value="USD">دولار أمريكي</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Classification -->
+        <div class="mb-4">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="bi bi-tags me-2"></i> التصنيف والترميز</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="CategoryId" class="form-label fw-bold">التصنيف الدوائي</label>
+                    <select asp-for="CategoryId" class="form-select rounded-3" asp-items="ViewBag.Categories">
+                        <option value="">-- اختر التصنيف --</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ManufacturerId" class="form-label fw-bold">الشركة المصنعة</label>
+                    <select asp-for="ManufacturerId" class="form-select rounded-3" asp-items="ViewBag.Manufacturers">
+                        <option value="">-- اختر المصنع --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DrugCode" class="form-label fw-bold">كود الدواء (Barcode)</label>
+                    <input asp-for="DrugCode" class="form-control rounded-3" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Strength" class="form-label fw-bold">القوة / التركيز</label>
+                    <input asp-for="Strength" class="form-control rounded-3" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="StrengthUnit" class="form-label fw-bold">الوحدة</label>
+                    <input asp-for="StrengthUnit" class="form-control rounded-3" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DrugFormAr" class="form-label fw-bold">الشكل الصيدلاني</label>
+                    <input asp-for="DrugFormAr" class="form-control rounded-3" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DosageForm" class="form-label fw-bold">طريقة الاستخدام</label>
+                    <input asp-for="DosageForm" class="form-control rounded-3" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Information -->
+        <div class="mb-4">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="bi bi-medical-bag me-2"></i> المعلومات الطبية</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="IndicationsAr" class="form-label fw-bold">دواعي الاستعمال</label>
+                    <textarea asp-for="IndicationsAr" class="form-control rounded-3" rows="3"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="WarningsAr" class="form-label fw-bold">التحذيرات والاحتياطات</label>
+                    <textarea asp-for="WarningsAr" class="form-control rounded-3" rows="3"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ContraindicationsAr" class="form-label fw-bold">موانع الاستعمال</label>
+                    <textarea asp-for="ContraindicationsAr" class="form-control rounded-3" rows="3"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="SideEffectsAr" class="form-label fw-bold">الأعراض الجانبية</label>
+                    <textarea asp-for="SideEffectsAr" class="form-control rounded-3" rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Regulations -->
+        <div class="mb-4">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="bi bi-shield-lock me-2"></i> الرقابة والضوابط</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" asp-for="RequiresPrescription">
+                        <label class="form-check-label fw-bold" asp-for="RequiresPrescription">يتطلب وصفة طبية</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" asp-for="IsControlledSubstance">
+                        <label class="form-check-label fw-bold" asp-for="IsControlledSubstance">دواء مراقب (مخدرات)</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ControlledSubstanceSchedule" class="form-label fw-bold">جدول الرقابة</label>
+                    <input asp-for="ControlledSubstanceSchedule" class="form-control rounded-3" type="number" min="1" max="5" />
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" asp-for="IsActive">
+                        <label class="form-check-label fw-bold" asp-for="IsActive">دواء نشط</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex gap-3 pt-3 border-top justify-content-end">
+            <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm transition-scale">
+                <i class="bi bi-save me-2 ms-2"></i> حفظ التغييرات
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-5 rounded-pill shadow-sm transition-scale">
+                <i class="bi bi-x-circle me-2 ms-2"></i> إلغاء
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .transition-scale:hover { transform: scale(1.02); transition: 0.3s; }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function previewDrugImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
+
+
+

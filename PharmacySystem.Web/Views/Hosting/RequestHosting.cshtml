@@ -1,0 +1,177 @@
+@model PharmacySystem.Application.DTOs.HostingRequestDto
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PharmacySystem.Web.SharedResource> SharedLocalizer
+
+@{
+    ViewData["Title"] = "طلب انضمام للنظام";
+    Layout = "_Layout";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-primary text-white p-4 rounded-top-4 text-center">
+                    <h2 class="mb-0">طلب انضمام (صيدلية / شركة)</h2>
+                    <p class="mb-0 opacity-75">يرجى تعبئة كافة التفاصيل للبدء في إجراءات الاستضافة</p>
+                </div>
+                <div class="card-body p-5">
+                    <form asp-action="SubmitRequest" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="All" class="alert alert-danger" style="@(ViewData.ModelState.IsValid ? "display:none" : "")"></div>
+
+                        <!-- User Info (Automated Email) -->
+                        <div class="mb-4">
+                            <h5 class="text-primary border-bottom pb-2 mb-3">معلومات مقدم الطلب</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="RequesterName" class="form-label fw-bold">الاسم الكامل</label>
+                                    <input asp-for="RequesterName" class="form-control" placeholder="اسمك الكامل" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="RequesterPhone" class="form-label fw-bold">رقم التواصل</label>
+                                    <input asp-for="RequesterPhone" class="form-control" placeholder="رقم هاتفك" required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Entity Type Selection -->
+                        <div class="mb-4">
+                            <h5 class="text-primary border-bottom pb-2 mb-3">نوع المنشأة</h5>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="RequestType" id="type-pharmacy" value="Pharmacy" checked>
+                                <label class="btn btn-outline-primary py-3" for="type-pharmacy">
+                                    <i class="bi bi-plus-circle me-2"></i> صيدلية
+                                </label>
+
+                                <input type="radio" class="btn-check" name="RequestType" id="type-company" value="Company">
+                                <label class="btn btn-outline-primary py-3" for="type-company">
+                                    <i class="bi bi-building me-2"></i> شركة / وكالة
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Pharmacy Details -->
+                        <div id="pharmacy-details" class="mb-4">
+                            <h5 class="text-primary border-bottom pb-2 mb-3">بيانات الصيدلية</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="PharmacyNameAr" class="form-label fw-bold">اسم الصيدلية</label>
+                                    <input asp-for="PharmacyNameAr" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="PharmacyLicense" class="form-label fw-bold">رقم الترخيص</label>
+                                    <input asp-for="PharmacyLicense" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="PharmacyCityAr" class="form-label fw-bold">المدينة</label>
+                                    <input asp-for="PharmacyCityAr" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="PharmacyDistrictAr" class="form-label fw-bold">الحي / المديرية</label>
+                                    <input asp-for="PharmacyDistrictAr" class="form-control" />
+                                </div>
+                                <div class="col-12">
+                                    <label asp-for="PharmacyAddressAr" class="form-label fw-bold">العنوان التفصيلي</label>
+                                    <input asp-for="PharmacyAddressAr" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="PharmacyPhone" class="form-label fw-bold">هاتف الصيدلية</label>
+                                    <input asp-for="PharmacyPhone" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="PharmacyEmail" class="form-label fw-bold">البريد الإلكتروني للصيدلية</label>
+                                    <input asp-for="PharmacyEmail" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Company Details -->
+                        <div id="company-details" class="mb-4 d-none">
+                            <h5 class="text-primary border-bottom pb-2 mb-3">بيانات الشركة</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="CompanyNameAr" class="form-label fw-bold">اسم الشركة</label>
+                                    <input asp-for="CompanyNameAr" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="CommercialRegister" class="form-label fw-bold">رقم السجل التجاري</label>
+                                    <input asp-for="CommercialRegister" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="TaxNumber" class="form-label fw-bold">الرقم الضريبي</label>
+                                    <input asp-for="TaxNumber" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="CompanyCityAr" class="form-label fw-bold">المدينة</label>
+                                    <input asp-for="CompanyCityAr" class="form-control" />
+                                </div>
+                                <div class="col-12">
+                                    <label asp-for="CompanyAddressAr" class="form-label fw-bold">المقر الرئيسي</label>
+                                    <input asp-for="CompanyAddressAr" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="CompanyPhone" class="form-label fw-bold">هاتف الشركة</label>
+                                    <input asp-for="CompanyPhone" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="CompanyEmail" class="form-label fw-bold">البريد الإلكتروني للشركة</label>
+                                    <input asp-for="CompanyEmail" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Plan Selection -->
+                        <div class="mb-4">
+                            <h5 class="text-primary border-bottom pb-2 mb-3">اختر الباقة</h5>
+                            <select asp-for="SelectedPlanId" class="form-select py-3 border-primary" required>
+                                <option value="">-- اختر باقة الاشتراك --</option>
+                                @if (ViewBag.Plans != null)
+                                {
+                                    foreach (var plan in (IEnumerable<PharmacySystem.Application.Interfaces.SubscriptionPlanDto>)ViewBag.Plans)
+                                    {
+                                        <option value="@plan.Id">@plan.PlanNameAr (@plan.MonthlyPrice @plan.CurrencyCode / شهرياً)</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="SelectedPlanId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5 class="text-primary border-bottom pb-2 mb-3">ملاحظات ووثائق</h5>
+                            <div class="mb-3">
+                                <label asp-for="Notes" class="form-label fw-bold">ملاحظات إضافية</label>
+                                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 py-3 fw-bold rounded-pill shadow">
+                                <i class="bi bi-send me-2"></i> تقديم طلب الانضمام
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('input[name="RequestType"]').change(function () {
+                if ($(this).val() === 'Pharmacy') {
+                    $('#pharmacy-details').removeClass('d-none');
+                    $('#company-details').addClass('d-none');
+                } else {
+                    $('#pharmacy-details').addClass('d-none');
+                    $('#company-details').removeClass('d-none');
+                }
+            });
+        });
+    </script>
+}
+
+
+
+

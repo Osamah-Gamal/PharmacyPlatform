@@ -1,0 +1,36 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v6.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v6.0": {
+      "PharmacySystem.Application/1.0.0": {
+        "dependencies": {
+          "PharmacySystem.Domain": "1.0.0"
+        },
+        "runtime": {
+          "PharmacySystem.Application.dll": {}
+        }
+      },
+      "PharmacySystem.Domain/1.0.0": {
+        "runtime": {
+          "PharmacySystem.Domain.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "PharmacySystem.Application/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "PharmacySystem.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

@@ -1,0 +1,70 @@
+@model PharmacySystem.Domain.Entities.Currency
+@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    ViewData["Title"] = "تعديل العملة";
+}
+
+<div class="container py-4">
+    <div class="mb-4 @(isRTL ? "text-end" : "text-start")">
+        <h1 class="fw-bold mb-1">تعديل العملة</h1>
+        <p class="text-muted">تعديل بيانات العملة</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <form asp-action="EditCurrency" method="post" class="card border-0 shadow-sm rounded-4 p-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4" role="alert"></div>
+
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary">معلومات العملة</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="CurrencyCode" class="form-label fw-bold">رمز العملة <span class="text-danger">*</span></label>
+                            <input asp-for="CurrencyCode" class="form-control rounded-3" placeholder="مثال: USD, SAR, EUR" />
+                            <span asp-validation-for="CurrencyCode" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Symbol" class="form-label fw-bold">رمز العملة <span class="text-danger">*</span></label>
+                            <input asp-for="Symbol" class="form-control rounded-3" placeholder="مثال: $, ر.س, €" />
+                            <span asp-validation-for="Symbol" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CurrencyNameAr" class="form-label fw-bold">اسم العملة <span class="text-danger">*</span></label>
+                            <input asp-for="CurrencyNameAr" class="form-control rounded-3" placeholder="مثال: US Dollar" />
+                            <span asp-validation-for="CurrencyNameAr" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CurrencyNameAr" class="form-label fw-bold">اسم العملة (عربي) <span class="text-danger">*</span></label>
+                            <input asp-for="CurrencyNameAr" class="form-control rounded-3" placeholder="مثال: دولار أمريكي" />
+                            <span asp-validation-for="CurrencyNameAr" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ExchangeRate" class="form-label fw-bold">سعر الصرف <span class="text-danger">*</span></label>
+                            <input asp-for="ExchangeRate" type="number" step="0.0001" class="form-control rounded-3" placeholder="1.0000" />
+                            <span asp-validation-for="ExchangeRate" class="text-danger small"></span>
+                            <small class="text-muted">سعر الصرف بالنسبة للريال السعودي</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="IsActive" class="form-label fw-bold">الحالة</label>
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label class="form-check-label" asp-for="IsActive">نشط</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 justify-content-end">
+                    <a asp-action="Currencies" class="btn btn-outline-secondary rounded-pill px-4">إلغاء</a>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-check-lg me-2"></i> حفظ التغييرات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+

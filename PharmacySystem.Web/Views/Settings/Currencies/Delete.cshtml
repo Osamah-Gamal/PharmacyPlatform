@@ -1,0 +1,66 @@
+@model PharmacySystem.Domain.Entities.Currency
+@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    ViewData["Title"] = "حذف العملة";
+}
+
+<div class="container py-4">
+    <div class="mb-4 @(isRTL ? "text-end" : "text-start")">
+        <h1 class="fw-bold mb-1">حذف العملة</h1>
+        <p class="text-muted">هل أنت متأكد من حذف هذه العملة؟</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="alert alert-warning rounded-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>تحذير!</strong> حذف هذه العملة قد يؤثر على الأدوية المرتبطة بها.
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary">تفاصيل العملة</h5>
+                    <dl class="row">
+                        <dt class="col-sm-3 fw-bold">رمز العملة:</dt>
+                        <dd class="col-sm-9">@Model.CurrencyCode</dd>
+
+                        <dt class="col-sm-3 fw-bold">الرمز:</dt>
+                        <dd class="col-sm-9">@Model.Symbol</dd>
+
+                        <dt class="col-sm-3 fw-bold">اسم العملة:</dt>
+                        <dd class="col-sm-9">@Model.CurrencyNameAr</dd>
+
+                        <dt class="col-sm-3 fw-bold">اسم العملة (عربي):</dt>
+                        <dd class="col-sm-9">@Model.CurrencyNameAr</dd>
+
+                        <dt class="col-sm-3 fw-bold">سعر الصرف:</dt>
+                        <dd class="col-sm-9">@Model.ExchangeRate.ToString("0.0000")</dd>
+
+                        <dt class="col-sm-3 fw-bold">الحالة:</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">نشط</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">غير نشط</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+
+                <form asp-action="DeleteCurrency" method="post" class="d-flex gap-3 justify-content-end">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <a asp-action="Currencies" class="btn btn-outline-secondary rounded-pill px-4">إلغاء</a>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">
+                        <i class="bi bi-trash me-2"></i> حذف العملة
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+

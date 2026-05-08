@@ -1,0 +1,64 @@
+@model IEnumerable<PharmacySystem.Domain.Entities.Payment>
+@{
+    ViewData["Title"] = "سجل المدفوعات";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0"><i class="bi bi-cash-stack text-success me-2"></i>سجل المدفوعات</h2>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="px-4">رقم العملية</th>
+                        <th>المشترك</th>
+                        <th>التاريخ</th>
+                        <th>المبلغ</th>
+                        <th>طريقة الدفع</th>
+                        <th>تغطية الاشتراك</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var payment in Model)
+                    {
+                        <tr>
+                            <td class="px-4">
+                                <span class="fw-bold">@payment.PaymentNumber</span>
+                            </td>
+                            <td>
+                                @if (payment.SubscriberType == "Pharmacy")
+                                {
+                                    <span class="text-primary fw-medium">صيدلية</span>
+                                }
+                                else
+                                {
+                                    <span class="text-info fw-medium">شركة</span>
+                                }
+                            </td>
+                            <td>@payment.PaymentDate.ToString("yyyy/MM/dd HH:mm")</td>
+                            <td class="fw-bold text-success">@payment.TotalAmount.ToString("N2") @payment.Currency</td>
+                            <td>
+                                <span class="badge bg-light text-dark border">@payment.PaymentMethod</span>
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    @payment.PeriodStart.ToString("yyyy/MM/dd") - @payment.PeriodEnd.ToString("yyyy/MM/dd")
+                                </small>
+                            </td>
+                            <td>
+                                <span class="badge @(payment.PaymentStatus == "Completed" ? "bg-success" : "bg-warning")">
+                                    @(payment.PaymentStatus == "Completed" ? "مكتملة" : "معلقة")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

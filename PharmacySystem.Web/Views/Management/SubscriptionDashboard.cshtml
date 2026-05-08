@@ -1,0 +1,163 @@
+@using PharmacySystem.Domain.Entities
+@{
+    ViewData["Title"] = "لوحة إدارة الاشتراك";
+    var sub = ViewBag.Subscription as Subscription;
+    var payments = ViewBag.Payments as List<Payment>;
+    var isExpired = sub != null && sub.EndDate < DateTime.Now;
+}
+
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="fw-bold mb-1">إدارة اشتراك <span class="text-primary">@ViewBag.EntityName</span></h2>
+            <p class="text-muted">تابع حالة استضافتك، سجل مدفوعاتك، وقم بتجديد اشتراكك بكل سهولة.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Subscription Status Card -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100 shadow-sm border-0 position-relative overflow-hidden">
+                <div class="position-absolute top-0 end-0 p-3 opacity-10 fs-1">
+                    <i class="bi bi-cloud-check-fill text-primary"></i>
+                </div>
+                
+                <h5 class="fw-bold mb-4 border-bottom pb-2"><i class="bi bi-info-circle me-2"></i>حالة الاشتراك الحالي</h5>
+                
+                @if (sub == null)
+                {
+                    <div class="alert alert-warning rounded-4 border-0 mb-4">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> لا يوجد اشتراك نشط حالياً. الرجاء اختيار باقة للبدء.
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">نوع الباقة:</span>
+                            <span class="fw-bold">@sub.PlanNameAr</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">التكلفة:</span>
+                            <span class="fw-bold text-success">@sub.Price SAR <small class="text-muted">/@(sub.PeriodType == "Yearly" ? "سنوياً" : "شهرياً")</small></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">تاريخ البدء:</span>
+                            <span class="small">@sub.StartDate.ToString("yyyy/MM/dd")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="text-muted small">تاريخ الانتهاء:</span>
+                            <span class="@(isExpired ? "text-danger fw-bold" : "text-success") small fw-bold">@sub.EndDate.ToString("yyyy/MM/dd")</span>
+                        </div>
+
+                        @if (isExpired)
+                        {
+                            <div class="alert alert-danger rounded-4 border-0 py-2 small mb-4 shadow-sm animate__animated animate__pulse animate__infinite">
+                                <i class="bi bi-x-circle-fill me-2"></i> لقد انتهى اشتراكك. يرجى التجديد لاستعادة الظهور.
+                            </div>
+                        }
+                        else if ((sub.EndDate - DateTime.Now).TotalDays <= 7)
+                        {
+                            <div class="alert alert-warning rounded-4 border-0 py-2 small mb-4 shadow-sm">
+                                <i class="bi bi-clock-fill me-2"></i> سينتهي اشتراكك قريباً خلال @((int)(sub.EndDate - DateTime.Now).TotalDays) أيام.
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (ViewBag.PendingRenewal != null)
+                {
+                    var pending = ViewBag.PendingRenewal as SubscriptionRenewalRequest;
+                    var pendingPlanNameAr = (ViewBag.AvailablePlans as List<PharmacySystem.Domain.Entities.SubscriptionPlan>)?.FirstOrDefault(p => p.Id == pending.Subscription?.PlanId)?.PlanNameAr ?? "تجديد/تعديل";
+                    
+                    <div class="bg-primary-light p-3 rounded-4 mb-4 border border-primary border-opacity-10">
+                        <h6 class="fw-bold small mb-2 text-primary"><i class="bi bi-hourglass-split me-1"></i> طلب اشتراك/تجديد قيد المراجعة</h6>
+                        <p class="extremely-small text-muted mb-0">لقد طلبت باقة (@pendingPlanNameAr) بدورة (@(pending.RequestedPeriod == "Yearly" ? "سنوية" : "شهرية")) بتاريخ @pending.CreatedAt.ToString("yyyy/MM/dd"). سيتم التفعيل فور موافقة الإدارة.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="bg-light p-4 rounded-4 mb-4 border-dashed shadow-sm">
+                        <h6 class="fw-bold small mb-3 text-dark">@(sub == null ? "تفعيل اشتراك جديد" : "تعديل أو تجديد الاشتراك")</h6>
+                        <form asp-action="RequestRenewal" method="post" class="d-flex flex-column gap-3">
+                            <div>
+                                <label class="small text-muted mb-1 d-block">اختر الباقة المناسبة:</label>
+                                <select name="planId" class="form-select form-select-sm rounded-pill px-3 shadow-sm border-0 py-2">
+                                    @foreach (var plan in ViewBag.AvailablePlans as List<SubscriptionPlan> ?? new List<SubscriptionPlan>())
+                                    {
+                                        var isSelected = sub != null && sub.PlanId == plan.Id;
+                                        <!option value="@plan.Id" @(isSelected ? "selected" : "")>
+                                            @plan.PlanNameAr - @plan.MonthlyPrice SAR/شهرياً
+                                        </!option>
+                                    }
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="small text-muted mb-1 d-block">دورة الفوترة:</label>
+                                <select name="period" class="form-select form-select-sm rounded-pill px-3 shadow-sm border-0 py-2">
+                                    <!option value="Monthly" @((sub?.PeriodType == "Monthly") ? "selected" : "")>تجديد شهري</!option>
+                                    <!option value="Yearly" @((sub?.PeriodType == "Yearly") ? "selected" : "")>تجديد سنوي</!option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary rounded-pill w-100 fw-bold mt-2 shadow-sm py-2">
+                                @(sub == null ? "اشترك الآن" : "إرسال طلب التجديد")
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Payment History Card -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4 h-100 shadow-sm border-0">
+                <h5 class="fw-bold mb-4 border-bottom pb-2"><i class="bi bi-receipt me-2"></i>سجل العمليات المالية</h5>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="text-muted small">
+                                <th>رقم الفاتورة</th>
+                                <th>التاريخ</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (payments != null && payments.Any())
+                            {
+                                @foreach (var p in payments)
+                                {
+                                    <tr>
+                                        <td class="small fw-bold">@p.PaymentNumber</td>
+                                        <td class="small">@p.PaymentDate.ToString("yyyy/MM/dd")</td>
+                                        <td class="small fw-bold text-success">@p.TotalAmount SAR</td>
+                                        <td>
+                                            <span class="badge bg-success-light text-success rounded-pill px-2 py-1 extremely-small">مكتملة</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted small">لا توجد عمليات سابقة</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-success-light { background-color: rgba(25, 135, 84, 0.1); }
+    .extremely-small { font-size: 0.7rem; }
+</style>
+
+
+

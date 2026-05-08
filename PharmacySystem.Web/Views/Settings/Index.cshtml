@@ -1,0 +1,147 @@
+@model Dictionary<string, string>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PharmacySystem.Web.GlobalResource> Localizer
+@{
+    ViewData["Title"] = "إعدادات النظام";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    var defaultKeys = ViewBag.DefaultKeys as Dictionary<string, (string Label, string Category)>;
+    var categories = defaultKeys?.Values.Select(v => v.Category).Distinct().ToList() ?? new List<string> { "عام" };
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">إعدادات النظام</h2>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2 ms-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+    }
+
+    <ul class="nav nav-tabs mb-4" id="settingsTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab" aria-controls="general" aria-selected="true">عام</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="static-tab" data-bs-toggle="tab" data-bs-target="#static" type="button" role="tab" aria-controls="static" aria-selected="false">بيانات ثابتة</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="settingsTabsContent">
+        <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+            <form asp-action="Index" method="post" class="needs-validation" novalidate>
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        @foreach (var category in categories)
+                        {
+                            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                                <div class="card-header bg-white border-0 py-3">
+                                    <h5 class="mb-0 fw-bold text-primary">@category</h5>
+                                </div>
+                                <div class="card-body p-4 pt-0">
+                                    @foreach (var key in defaultKeys.Where(k => k.Value.Category == category))
+                                    {
+                                        <div class="mb-4">
+                                            <label class="form-label fw-semibold text-muted small text-uppercase">@key.Value.Label</label>
+                                            <input type="text" name="values[@key.Key]" value="@Model[key.Key]" class="form-control form-control-lg rounded-3 border-light-subtle bg-light-subtle" />
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 2rem;">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-3">حفظ المعلومات</h5>
+                                <p class="text-muted small mb-4">سيؤدي تحديث هذه الإعدادات إلى تغيير سلوك النظام عبر جميع الوحدات.</p>
+                                
+                                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm transition-scale">
+                                    <i class="bi bi-save2-fill me-2 ms-2"></i> تحديث الإعدادات
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="tab-pane fade" id="static" role="tabpanel" aria-labelledby="static-tab">
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4 text-center">
+                            <div class="avatar-lg bg-primary-subtle rounded-circle p-3 mx-auto mb-3">
+                                <i class="bi bi-tags fs-2 text-primary"></i>
+                            </div>
+                            <h5 class="fw-bold mb-3">فئات الأدوية</h5>
+                            <p class="text-muted small mb-4">إدارة فئات الأدوية المتاحة في النظام</p>
+                            <a asp-action="DrugCategories" class="btn btn-primary rounded-pill px-4">
+                                <i class="bi bi-gear me-2"></i> إدارة الفئات
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4 text-center">
+                            <div class="avatar-lg bg-success-subtle rounded-circle p-3 mx-auto mb-3">
+                                <i class="bi bi-building fs-2 text-success"></i>
+                            </div>
+                            <h5 class="fw-bold mb-3">المصنعون</h5>
+                            <p class="text-muted small mb-4">إدارة قائمة المصنعين والشركات المصنعة</p>
+                            <a asp-action="Manufacturers" class="btn btn-success rounded-pill px-4">
+                                <i class="bi bi-gear me-2"></i> إدارة المصنعين
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4 text-center">
+                            <div class="avatar-lg bg-danger-subtle rounded-circle p-3 mx-auto mb-3">
+                                <i class="bi bi-exclamation-triangle fs-2 text-danger"></i>
+                            </div>
+                            <h5 class="fw-bold mb-3">المكونات الممنوعة</h5>
+                            <p class="text-muted small mb-4">إدارة المكونات الممنوعة في الأدوية</p>
+                            <a asp-action="ForbiddenIngredients" class="btn btn-danger rounded-pill px-4">
+                                <i class="bi bi-gear me-2"></i> إدارة المكونات
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-light-subtle { background-color: #f8f9fa !important; }
+    .form-control:focus {
+        background-color: #fff !important;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+    .transition-scale:hover { transform: scale(1.02); }
+</style>
+
+
+<style>
+    .bg-light-subtle { background-color: #f8f9fa !important; }
+    .form-control:focus {
+        background-color: #fff !important;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+    .transition-scale:hover { transform: scale(1.02); }
+</style>
+
+
+
+
